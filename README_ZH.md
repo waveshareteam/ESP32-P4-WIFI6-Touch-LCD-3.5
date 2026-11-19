@@ -52,9 +52,10 @@ ESP-IDF 示例、预编译固件镜像和产品原理图。
 ## 🚀 快速开始
 
 1. 阅读官方[产品文档](https://docs.waveshare.net/ESP32-P4-WIFI6-Touch-LCD-3.5/)。
-2. 安装所选示例要求的 ESP-IDF 版本。
-3. 打开 [`examples/esp-idf/`](examples/esp-idf/) 下的工程，并查看其配置文件。
-4. 将目标芯片设置为 `esp32p4`，然后使用 ESP-IDF 配置、构建、烧录并监视所选工程。
+2. 如需恢复出厂演示，请在 [`firmware/`](firmware/) 中下载适合产品版本的已实测固件，并按照目录内的说明烧录。
+3. 安装所选示例要求的 ESP-IDF 版本。
+4. 打开 [`examples/esp-idf/`](examples/esp-idf/) 下的工程，并查看其配置文件。
+5. 将目标芯片设置为 `esp32p4`，然后使用 ESP-IDF 配置、构建、烧录并监视所选工程。
 
 新建示例配置默认使用 `rev3_x` ESP32-P4 芯片 profile。仅当芯片探测或其他可信信息确认
 为 rev1.x 芯片（包括 rev1.3）时才使用 `rev1_3`。这些名称表示芯片 revision，不是 PCB 或
@@ -128,12 +129,11 @@ Arduino-ESP32 3.3.11。构建成功仍仅代表编译证据，不证明显示、
 
 ## 📦 固件 <a id="-固件"></a>
 
-[`firmware/ESP32-P4-WiFi6-LCD-3in5.bin`](firmware/ESP32-P4-WiFi6-LCD-3in5.bin)
-是仓库中保存的预编译固件镜像，并非 ESP-IDF 源码工程或 CI 构建产物。
-请按照官方产品文档提供的方式进行烧录。
+[`firmware/`](firmware/) 提供已实测出厂固件及烧录说明，其中包含适用于 V3.2 和
+ESP32-P4 rev1.3 配置的固件，请根据芯片版本选择对应文件。
 
-该预编译镜像的源码和构建说明目前尚未包含在本仓库中，后续更新可能会补充。源码 CI
-不会重新封装或上传此文件；任何替换都必须另行提供发布来源和硬件验证证据。
+Brookesia 源码及构建说明见 [`firmware/brookesia/`](firmware/brookesia/README_ZH.md)。源码 CI
+不会重新封装或上传这些文件；任何替换都必须另行提供发布来源和硬件验证证据。
 
 ## 🗂️ 仓库结构
 

@@ -210,9 +210,8 @@ document the manual sequence but do not by themselves constitute HIL evidence.
 
 ## Immutable firmware boundary
 
-[`firmware/ESP32-P4-WiFi6-LCD-3in5.bin`](../firmware/ESP32-P4-WiFi6-LCD-3in5.bin)
-is a separately delivered factory image. Source CI never builds, copies, wraps,
-or re-uploads it. A change to a delivered `.bin` or `.zip` is classified for
+The factory images in [`firmware/`](../firmware/) are delivered separately.
+Source CI never builds, copies, wraps, or re-uploads them. A change to a delivered `.bin` or `.zip` is classified for
 explicit release review and must include provenance, version, target hardware,
 flash instructions, and hardware-validation evidence supplied by the
 maintainer.

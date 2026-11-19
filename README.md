@@ -54,10 +54,11 @@ vision interfaces, edge AI, and other interactive embedded applications.
 ## 🚀 Getting Started
 
 1. Read the official [product documentation](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5).
-2. Install the ESP-IDF version required by the example you want to use.
-3. Open a project under [`examples/esp-idf/`](examples/esp-idf/) and review its
+2. To restore the factory demonstration, download the appropriate tested image and follow the instructions in [`firmware/`](firmware/).
+3. Install the ESP-IDF version required by the example you want to use.
+4. Open a project under [`examples/esp-idf/`](examples/esp-idf/) and review its
    configuration files.
-4. Set the target to `esp32p4`, then configure, build, flash, and monitor the
+5. Set the target to `esp32p4`, then configure, build, flash, and monitor the
    selected project with ESP-IDF.
 
 New example configurations default to the `rev3_x` ESP32-P4 silicon profile.
@@ -146,14 +147,14 @@ and validation boundaries.
 
 ## 📦 Firmware <a id="-firmware"></a>
 
-[`firmware/ESP32-P4-WiFi6-LCD-3in5.bin`](firmware/ESP32-P4-WiFi6-LCD-3in5.bin)
-is a checked-in prebuilt firmware image, not an ESP-IDF source project or a CI
-build output. Follow the official product documentation for the supported
-flashing procedure.
+Tested factory firmware and flashing instructions are available in
+[`firmware/`](firmware/). The directory includes factory firmware for the V3.2
+and ESP32-P4 rev1.3 configurations; select the file appropriate for your silicon
+revision.
 
-Source and build instructions for this prebuilt image are not included in this
-repository yet and may be added in a later update. Source CI never repackages or
-re-uploads this file; any replacement requires separate release provenance and
+The Brookesia source and build instructions are available in
+[`firmware/brookesia/`](firmware/brookesia/). Source CI never repackages or
+re-uploads these files; any replacement requires separate release provenance and
 hardware-validation evidence.
 
 ## 🗂️ Repository Layout

@@ -5,3 +5,4 @@ examples/arduino/libraries/GFX_Library_for_Arduino/** -text -whitespace linguist
 examples/arduino/libraries/lvgl/** -text -whitespace linguist-vendored
 examples/arduino/libraries/displays/** -text -whitespace linguist-vendored
 examples/arduino/libraries/lv_conf.h -text -whitespace linguist-vendored
+firmware/*.bin binary
