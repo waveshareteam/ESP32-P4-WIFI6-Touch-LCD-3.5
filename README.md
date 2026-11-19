@@ -148,9 +148,8 @@ and validation boundaries.
 ## 📦 Firmware <a id="-firmware"></a>
 
 Tested factory firmware and flashing instructions are available in
-[`firmware/`](firmware/). The directory includes factory firmware for the V3.2
-and ESP32-P4 rev1.3 configurations; select the file appropriate for your silicon
-revision.
+[`firmware/`](firmware/). The directory includes factory firmware for V1.3 and
+V3.2; select the file appropriate for your product version.
 
 The Brookesia source and build instructions are available in
 [`firmware/brookesia/`](firmware/brookesia/). Source CI never repackages or

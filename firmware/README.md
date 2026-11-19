@@ -2,16 +2,16 @@
 
 [中文说明](README_ZH.md)
 
-This directory contains tested factory firmware for the ESP32-P4-WIFI6-Touch-LCD-3.5. Use the firmware appropriate for your ESP32-P4 silicon revision.
+This directory contains tested factory firmware for the ESP32-P4-WIFI6-Touch-LCD-3.5. Use the firmware appropriate for your product version.
 
 ## Firmware files
 
 | File | Purpose |
 | --- | --- |
-| `ESP32-P4-WIFI6-Touch-LCD-3.5_FactoryOnly_20261119.bin` | Factory firmware for the ESP32-P4 rev1.3 silicon profile. |
-| `ESP32-P4-WIFI6-Touch-LCD-3.5_FactoryOnly_20261105.bin` | Factory firmware for the ESP32-P4 rev3.2 silicon profile, restores the out-of-box demonstration. |
+| `ESP32-P4-WIFI6-Touch-LCD-3.5_FactoryOnly_20261119.bin` | V1.3 factory firmware, restores the out-of-box demonstration. |
+| `ESP32-P4-WIFI6-Touch-LCD-3.5_FactoryOnly_20261105.bin` | V3.2 factory firmware, restores the out-of-box demonstration. |
 
-The firmware center selects the newest date by default: `20261119` is for rev1.3. For rev3.2, select `20261105` instead. The two images target different silicon revisions.
+The firmware center selects the newest date by default: `20261119` is for V1.3. For V3.2, select `20261105` instead. The two images are for different product versions.
 
 The date in each filename identifies the firmware release. Each BIN is a merged image; flash the entire file at **0x0**.
 
@@ -33,13 +33,13 @@ The date in each filename identifies the firmware release. Each BIN is a merged 
    python -m esptool --chip esp32p4 --port <PORT> erase-flash
    ```
 
-   For ESP32-P4 rev1.3:
+   For V1.3:
 
    ```sh
    python -m esptool --chip esp32p4 --port <PORT> write-flash 0x0 ESP32-P4-WIFI6-Touch-LCD-3.5_FactoryOnly_20261119.bin
    ```
 
-   For ESP32-P4 rev3.2:
+   For V3.2:
 
    ```sh
    python -m esptool --chip esp32p4 --port <PORT> write-flash 0x0 ESP32-P4-WIFI6-Touch-LCD-3.5_FactoryOnly_20261105.bin

@@ -2,16 +2,16 @@
 
 [English](README.md)
 
-本目录提供已实测的 ESP32-P4-WIFI6-Touch-LCD-3.5 出厂固件，请根据 ESP32-P4 芯片版本选择对应固件。
+本目录提供已实测的 ESP32-P4-WIFI6-Touch-LCD-3.5 出厂固件，请根据产品版本选择对应固件。
 
 ## 固件文件
 
 | 文件 | 用途 |
 | --- | --- |
-| `ESP32-P4-WIFI6-Touch-LCD-3.5_FactoryOnly_20261119.bin` | 适用于 ESP32-P4 rev1.3 芯片配置的出厂固件。 |
-| `ESP32-P4-WIFI6-Touch-LCD-3.5_FactoryOnly_20261105.bin` | 适用于 ESP32-P4 rev3.2 芯片配置的出厂固件，用于恢复开箱演示。 |
+| `ESP32-P4-WIFI6-Touch-LCD-3.5_FactoryOnly_20261119.bin` | V1.3 出厂固件，用于恢复开箱演示。 |
+| `ESP32-P4-WIFI6-Touch-LCD-3.5_FactoryOnly_20261105.bin` | V3.2 出厂固件，用于恢复开箱演示。 |
 
-固件中心默认选择日期最新的 `20261119`，它适用于 rev1.3；rev3.2 芯片请选择 `20261105`。两份固件适用的芯片版本不同。
+固件中心默认选择日期最新的 `20261119`，它适用于 V1.3；V3.2 请选择 `20261105`。两份固件适用的产品版本不同。
 
 文件名中的日期表示固件发布日期。每份 BIN 都是合并镜像，请将整个文件从 **0x0** 地址烧录。
 
@@ -33,13 +33,13 @@
    python -m esptool --chip esp32p4 --port <PORT> erase-flash
    ```
 
-   ESP32-P4 rev1.3：
+   V1.3：
 
    ```sh
    python -m esptool --chip esp32p4 --port <PORT> write-flash 0x0 ESP32-P4-WIFI6-Touch-LCD-3.5_FactoryOnly_20261119.bin
    ```
 
-   ESP32-P4 rev3.2：
+   V3.2：
 
    ```sh
    python -m esptool --chip esp32p4 --port <PORT> write-flash 0x0 ESP32-P4-WIFI6-Touch-LCD-3.5_FactoryOnly_20261105.bin

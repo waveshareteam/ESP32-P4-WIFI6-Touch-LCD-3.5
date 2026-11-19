@@ -129,8 +129,8 @@ Arduino-ESP32 3.3.11。构建成功仍仅代表编译证据，不证明显示、
 
 ## 📦 固件 <a id="-固件"></a>
 
-[`firmware/`](firmware/) 提供已实测出厂固件及烧录说明，其中包含适用于 V3.2 和
-ESP32-P4 rev1.3 配置的固件，请根据芯片版本选择对应文件。
+[`firmware/`](firmware/) 提供已实测出厂固件及烧录说明，其中包含 V1.3 和 V3.2 固件，
+请根据产品版本选择对应文件。
 
 Brookesia 源码及构建说明见 [`firmware/brookesia/`](firmware/brookesia/README_ZH.md)。源码 CI
 不会重新封装或上传这些文件；任何替换都必须另行提供发布来源和硬件验证证据。
