@@ -102,6 +102,8 @@ void app_main(void)
 {
     esp_err_t ret;
 
+    ESP_LOGI(TAG, "Initializing SD card");
+    ESP_LOGI(TAG, "Using SDMMC peripheral");
     const char *name = ESP_BOARD_DEVICE_NAME_FS_SDCARD;
     dev_fs_fat_config_t *board;
     ESP_ERROR_CHECK(esp_board_device_get_config(name, (void **)&board));

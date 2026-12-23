@@ -83,6 +83,7 @@ static esp_err_t es8311_codec_init(void)
     ESP_RETURN_ON_ERROR(esp_board_manager_get_device_handle(ESP_BOARD_DEVICE_NAME_AUDIO_ADC, (void **)&adc), TAG, "ADC handle");
     ESP_RETURN_ON_ERROR(esp_board_periph_get_handle(ESP_BOARD_PERIPH_NAME_I2S_AUDIO_OUT, (void **)&tx_handle), TAG, "I2S TX");
     ESP_RETURN_ON_ERROR(esp_board_periph_get_handle(ESP_BOARD_PERIPH_NAME_I2S_AUDIO_IN, (void **)&rx_handle), TAG, "I2S RX");
+    ESP_LOGI(TAG, "i2s driver init success");
     esp_codec_dev_sample_info_t fs = {
         .bits_per_sample = 16,
         .channel = 2,

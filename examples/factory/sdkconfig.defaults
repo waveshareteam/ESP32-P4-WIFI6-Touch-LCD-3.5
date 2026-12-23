@@ -1,6 +1,5 @@
 # Project defaults for the Brookesia firmware on ESP32-P4-WIFI6-Touch-LCD-3.5.
-# Only options that differ from the Kconfig defaults are listed. The selected
-# sdkconfig.defaults.rev1_3 / .rev3_x overlay is applied after this file.
+# The factory application has its own chip selection, independent of the examples.
 
 # Target, flash and partition table
 CONFIG_IDF_TARGET="esp32p4"
@@ -13,9 +12,9 @@ CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_OFFSET=0x9000
 
-# Chip revision: rev1.x baseline, same as sdkconfig.defaults.rev1_3.
+# Post-v3 silicon. IDF v6.1.1 resolves the default minimum revision to 3.1.
 CONFIG_ESP32P4_SELECTS_REV_LESS_V3=n
-CONFIG_ESP32P4_REV_MIN_100=y
+CONFIG_ESP32P4_REV_MIN_301=y
 
 # PSRAM
 CONFIG_SPIRAM=y

@@ -8,6 +8,9 @@ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 # Only link the selected board's audio devices. The complete board table
 # would also retain the video stack alongside the embedded PCM recording.
 set(audio_root "${CMAKE_BINARY_DIR}/audio_board")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+             "${CMAKE_CURRENT_LIST_DIR}/audio_devices.py"
+             "${CMAKE_CURRENT_LIST_DIR}/components/gen_bmgr_codes/gen_board_metadata.yaml")
 set(audio_component "${audio_root}/components/gen_bmgr_codes")
 execute_process(COMMAND "${PYTHON}" "${CMAKE_CURRENT_LIST_DIR}/audio_devices.py" "${audio_root}"
                 RESULT_VARIABLE audio_result)
