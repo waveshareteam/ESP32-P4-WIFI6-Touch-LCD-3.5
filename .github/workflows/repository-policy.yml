@@ -18,9 +18,9 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - run: python3 -m compileall -q scripts/ci
-      - run: python3 -m unittest discover -s scripts/ci/tests -p "test_*.py" -v
-      - run: python3 scripts/ci/check_repository_policy.py
+      - run: python3 -m compileall -q .github/revision
+      - run: python3 -m unittest discover -s .github/revision/tests -p "test_*.py" -v
+      - run: python3 .github/revision/check_repository_policy.py
       - run: python3 -c "import json, pathlib; [json.loads(path.read_text(encoding='utf-8')) for path in pathlib.Path('.').rglob('*.json')]"
       - run: python3 -c "import importlib.util,pathlib; spec=importlib.util.find_spec('yaml'); print('PyYAML parsing skipped when unavailable') if spec is None else [__import__('yaml').safe_load(p.read_text(encoding='utf-8')) for p in pathlib.Path('.github').rglob('*.y*ml')]"
 
@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
       - name: Run flasher self-test
         shell: pwsh
-        run: ./scripts/Flash-CI-Firmware.ps1 -SelfTest
+        run: ./.github/revision/Flash-CI-Firmware.ps1 -SelfTest
       - name: List flasher contract items
         shell: pwsh
-        run: ./scripts/Flash-CI-Firmware.ps1 -ListOnly
+        run: ./.github/revision/Flash-CI-Firmware.ps1 -ListOnly

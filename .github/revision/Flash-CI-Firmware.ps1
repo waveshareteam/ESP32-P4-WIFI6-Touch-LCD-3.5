@@ -24,30 +24,22 @@ $ProjectNames = @(
     '09_video_lcd_display', '10_mp4_player', '11_esp_brookesia_phone',
     '12_esp32-p4-eye'
 )
-$Versions = @('v6.1.1')
+$Product = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../product.json') | ConvertFrom-Json
+$version = $Product.esp_idf.versions[0]
 $Items = @()
 $itemIndex = 1
 foreach ($projectName in $ProjectNames) {
-    foreach ($version in $Versions) {
-        $prefix = "esp-idf-$version-$projectName-esp32p4-rev3_x-"
+    $profiles = if ($projectName -eq '12_esp32-p4-eye') { @('rev1_3', 'rev3_x') } else { @('rev3_x') }
+    foreach ($profile in $profiles) {
+        $prefix = "product-firmware-$version-$projectName-esp32p4-$profile-"
         $Items += [pscustomobject]@{
-            Index = $itemIndex; Workflow = 'esp-idf.yml'; Profile = 'rev3_x'
+            Index = $itemIndex; Workflow = 'product-firmware.yml'; Profile = $profile
             Name = $projectName; Framework = $ExpectedFramework; Version = $version
             SourceProject = "examples/esp-idf/$projectName"; Prefix = $prefix
             Artifact = "$prefix<final-sha>"; BuildSha = '<final-sha>'; Run = $null
         }
         $itemIndex++
     }
-}
-foreach ($profile in @('rev1_3', 'rev3_x')) {
-    $prefix = "product-firmware-v6.1.1-esp32p4-$profile-"
-    $Items += [pscustomobject]@{
-        Index = $itemIndex; Workflow = 'product-firmware.yml'; Profile = $profile
-        Name = '12_esp32-p4-eye'; Framework = $ExpectedFramework; Version = 'v6.1.1'
-        SourceProject = 'examples/esp-idf/12_esp32-p4-eye'; Prefix = $prefix
-        Artifact = "$prefix<final-sha>"; BuildSha = '<final-sha>'; Run = $null
-    }
-    $itemIndex++
 }
 
 function Test-Port([string]$Value) { return $Value -match '^COM\d+$' }
@@ -382,7 +374,7 @@ function Invoke-FlashItem($Item, $State, [string]$StateFile, [string]$FlashPort,
 }
 
 function Invoke-SelfTest {
-    if ($Items.Count -ne 14 -or @($Items | Where-Object Profile -eq 'rev1_3').Count -ne 1 -or @($Items | Where-Object Profile -eq 'rev3_x').Count -ne 13) { throw 'SelfTest expected one rev1_3 and 13 rev3_x items.' }
+    if ($Items.Count -ne 13 -or @($Items | Where-Object Profile -eq 'rev1_3').Count -ne 1 -or @($Items | Where-Object Profile -eq 'rev3_x').Count -ne 12) { throw 'SelfTest expected one rev1_3 and 12 rev3_x items.' }
     if ((Parse-SiliconProbe 'Chip is ESP32-P4 (revision v1.3)').Profile -ne 'rev1_3' -or (Parse-SiliconProbe 'Chip is ESP32-P4 (revision v3.0)').Profile -ne 'rev3_x') { throw 'SelfTest silicon profile routing failed.' }
     $unsupportedRevisions = @(
         [pscustomobject]@{ Major = 0; Minor = 9 }
@@ -437,7 +429,7 @@ function Invoke-SelfTest {
         $rejected = $false; try { [void](Test-PackageManifest $root $item $sha) } catch { $rejected = $true }; if (-not $rejected) { throw 'SelfTest did not reject --erase-all.' }
     }
     finally { if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force } }
-    Write-Output 'SELF_TEST_OK items=14 rev1_3=1 rev3_x=13 unsupportedRevisionsRejected=0.9,2.0,4.0 hashVerifiedSegments=2 eraseAllRejected=true capacityContract=true stateVersionReset=true portBoundRecovery=true completedTransition=true jsonRoundTrip=true'
+    Write-Output 'SELF_TEST_OK items=13 rev1_3=1 rev3_x=12 unsupportedRevisionsRejected=0.9,2.0,4.0 hashVerifiedSegments=2 eraseAllRejected=true capacityContract=true stateVersionReset=true portBoundRecovery=true completedTransition=true jsonRoundTrip=true'
 }
 
 if ($SelfTest) { Invoke-SelfTest; return }
@@ -447,7 +439,7 @@ if ($ListOnly) {
     return
 }
 
-$RepoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$RepoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $StateRoot = Join-Path $env:LOCALAPPDATA 'Waveshare\ESP32-P4-WIFI6-Touch-LCD-3.5\ci-firmware'
 $StatePath = Join-Path $StateRoot 'state-v2.json'
 $git = Resolve-Git; $gh = Resolve-Gh; $finalSha = Assert-LocalAndPullRequest $git $gh $RepoRoot

@@ -18,5 +18,13 @@
   },
   "board_manager": {
     "board": "esp32_p4_wifi6_touch_lcd_3_5"
+  },
+  "overrides": {
+    "ci_routing": {
+      "esp_idf_shared_patterns": [
+        "examples/esp-idf/config/**",
+        "examples/esp-idf/common/**"
+      ]
+    }
   }
 }

@@ -28,13 +28,13 @@ def parse_sdkconfig(path: Path) -> dict[str, str]:
 
 class RevisionProfileTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.policy = json.loads((ROOT / "config" / "revision-profiles.json").read_text(encoding="utf-8"))
+        self.policy = json.loads((SCRIPT_DIR / "revision-profiles.json").read_text(encoding="utf-8"))
         self.projects = sorted((ROOT / "examples" / "esp-idf").glob("*/CMakeLists.txt"))
 
     def test_all_projects_include_central_profile_and_exact_defaults(self) -> None:
         self.assertEqual(len(self.projects), 12)
         self.assertEqual(self.policy["default_profile"], "rev3_x")
-        profile_cmake = (ROOT / "config" / "revision_profiles.cmake").read_text(encoding="utf-8")
+        profile_cmake = (ROOT / "examples/esp-idf/config/revision_profiles.cmake").read_text(encoding="utf-8")
         self.assertIn('set(WAVESHARE_REVISION_PROFILE "rev3_x" CACHE STRING', profile_cmake)
         for cmake_path in self.projects:
             with self.subTest(project=cmake_path.parent.name):
@@ -50,11 +50,6 @@ class RevisionProfileTests(unittest.TestCase):
             {
                 "expected_sketch_count": 10,
                 "default_chip_variant": "postv3",
-                "default_fqbn": (
-                    "esp32:esp32:esp32p4:ChipVariant=postv3,PSRAM=enabled,FlashSize=16M,"
-                    "FlashMode=qio,FlashFreq=80,PartitionScheme=app3M_fat9M_16MB,"
-                    "UploadMode=default,UploadSpeed=921600"
-                ),
             },
         )
 
@@ -82,7 +77,7 @@ class RevisionProfileTests(unittest.TestCase):
         )
 
     def test_flasher_rejects_unsupported_silicon_revision_gaps(self) -> None:
-        flasher = (ROOT / "scripts" / "Flash-CI-Firmware.ps1").read_text(encoding="utf-8")
+        flasher = (SCRIPT_DIR / "Flash-CI-Firmware.ps1").read_text(encoding="utf-8")
         self.assertIn("if ($Major -eq 1) { return 'rev1_3' }", flasher)
         self.assertIn("if ($Major -eq 3) { return 'rev3_x' }", flasher)
         self.assertIn("supported ranges are [1.0, 2.0) and [3.0, 4.0)", flasher)
@@ -171,7 +166,7 @@ class RevisionProfileTests(unittest.TestCase):
             )
             for sketch in camera_sketches:
                 sketch.write_text(
-                    "#define CAMERA_SCCB_SCL  8\n#define CAMERA_SCCB_SDA  7\n",
+                    "#define CAMERA_SCCB_SCL lcd35::kI2cScl\n#define CAMERA_SCCB_SDA lcd35::kI2cSda\n",
                     encoding="utf-8",
                 )
             errors = POLICY.check_camera_sccb_pin_contract(

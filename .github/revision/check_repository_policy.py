@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = ROOT / "examples" / "esp-idf"
 ARDUINO_EXAMPLES = ROOT / "examples" / "arduino" / "examples"
-PROFILE_CONFIG = ROOT / "config" / "revision-profiles.json"
+PROFILE_CONFIG = Path(__file__).with_name("revision-profiles.json")
 EXAMPLE10_MANIFEST = EXAMPLES / "10_mp4_player" / "main" / "idf_component.yml"
 EXAMPLE09_VIDEO_HEADER = EXAMPLES / "09_video_lcd_display" / "main" / "app_video.h"
 EXAMPLE09_DEFAULTS = EXAMPLES / "09_video_lcd_display" / "sdkconfig.defaults"
@@ -21,7 +21,7 @@ EXAMPLE10_DEFAULTS = EXAMPLES / "10_mp4_player" / "sdkconfig.defaults"
 EXAMPLE12_MANIFEST = EXAMPLES / "12_esp32-p4-eye" / "main" / "idf_component.yml"
 EXAMPLE12_IMAGES = EXAMPLES / "12_esp32-p4-eye" / "main" / "ui" / "images"
 EXAMPLE12_CAMERA_KCONFIG = EXAMPLES / "12_esp32-p4-eye" / "main" / "Kconfig.projbuild"
-ARDUINO_BOARD_HEADER = ROOT / "examples" / "arduino" / "libraries" / "Waveshare_LCD35" / "src" / "lcd35_board.h"
+ARDUINO_BOARD_HEADER = ROOT / "examples" / "arduino" / "libraries" / "board_config" / "src" / "pin_config.h"
 ARDUINO_CAMERA_SKETCHES = (
     ARDUINO_EXAMPLES / "06_Camera_Preview" / "06_Camera_Preview.ino",
     ARDUINO_EXAMPLES / "07_Camera_ISP_Tuning" / "07_Camera_ISP_Tuning.ino",
@@ -92,7 +92,8 @@ def check_arduino(policy: dict[str, object]) -> list[str]:
         "FlashMode=qio,FlashFreq=80,PartitionScheme=app3M_fat9M_16MB,"
         "UploadMode=default,UploadSpeed=921600"
     )
-    if arduino.get("default_fqbn") != expected_fqbn:
+    product = json.loads((ROOT / ".github/product.json").read_text())
+    if product["arduino"]["fqbn"] != expected_fqbn:
         errors.append("Arduino default FQBN must select postv3, 16M QIO80 flash, PSRAM, and app3M_fat9M_16MB")
     bundled_root = ROOT / "examples" / "arduino" / "libraries"
     required_bundled_files = (
@@ -136,35 +137,21 @@ def check_profiles(policy: dict[str, object]) -> list[str]:
                 errors.append(f"{project.relative_to(ROOT)}/sdkconfig.defaults.{profile} does not exactly match policy")
     if policy["default_profile"] != "rev3_x":
         errors.append("default revision profile must be rev3_x")
-    profile_cmake = (ROOT / "config" / "revision_profiles.cmake").read_text(encoding="utf-8")
+    profile_cmake = (EXAMPLES / "config" / "revision_profiles.cmake").read_text(encoding="utf-8")
     if 'set(WAVESHARE_REVISION_PROFILE "rev3_x" CACHE STRING' not in profile_cmake:
         errors.append("central CMake revision profile default must be rev3_x")
     return errors
 
 
-def check_bsp(policy: dict[str, object]) -> list[str]:
-    bsp = policy["official_bsp"]
-    local_name = bsp["local_directory"]
-    # Git does not preserve empty directories; ignore empty remnants of a pending
-    # migration deletion while rejecting any checked-in local BSP source content.
-    local_dirs = [
-        path for path in EXAMPLES.glob(f"**/{local_name}")
-        if path.is_dir() and any(candidate.is_file() for candidate in path.rglob("*"))
-    ]
+def check_board_pack() -> list[str]:
     errors = []
-    if local_dirs:
-        errors.append("obsolete local official BSP directories remain: " + ", ".join(str(path.relative_to(ROOT)) for path in local_dirs))
-    dependency = re.escape(bsp["dependency"])
-    version = re.escape(bsp["version"])
-    pattern = re.compile(dependency + r"\s*:\s*\n\s*version:\s*[\"']?" + version)
-    manifests = list(EXAMPLES.glob("**/idf_component.yml"))
-    matching = [path for path in manifests if pattern.search(path.read_text(encoding="utf-8"))]
-    if not matching:
-        errors.append("official BSP dependency/version is not present in any manifest")
-    for path in manifests:
-        text = path.read_text(encoding="utf-8")
-        if bsp["dependency"] in text and not pattern.search(text):
-            errors.append(f"{path.relative_to(ROOT)} does not pin the official BSP to {bsp['version']}")
+    for project in [*project_roots(), ROOT / "examples/factory"]:
+        manifest = (project / "main/idf_component.yml").read_text(encoding="utf-8")
+        board = manifest_dependency_block(manifest, "waveshare/waveshare_boards")
+        if board is None or 'version: "==0.3.9"' not in board:
+            errors.append(f"{project.name} must select waveshare_boards 0.3.9")
+        if "waveshare/esp32_p4_wifi6_touch_lcd_3_5:" in manifest or (project / "components/bsp_extra").exists():
+            errors.append(f"{project.name} still depends on the previous board package")
     return errors
 
 
@@ -230,8 +217,8 @@ def check_camera_sccb_pin_contract(
             errors.append(f"Arduino board I2C {signal} must use GPIO {gpio}")
         for sketch in arduino_camera_sketches:
             text = sketch.read_text(encoding="utf-8")
-            if not re.search(rf"^#define CAMERA_SCCB_{signal}\s+{gpio}\s*$", text, re.MULTILINE):
-                errors.append(f"{sketch.relative_to(ROOT)} camera {signal} must use GPIO {gpio}")
+            if not re.search(rf"^#define CAMERA_SCCB_{signal}\s+lcd35::kI2c{signal.title()}\s*$", text, re.MULTILINE):
+                errors.append(f"{sketch.name} camera {signal} must use GPIO {gpio}")
     return errors
 
 
@@ -280,50 +267,25 @@ def check_example12_lvgl_contract(
     for image in images:
         text = image.read_text(encoding="utf-8")
         if not all(marker in text for marker in ("lv_image_dsc_t", "LV_COLOR_FORMAT_RGB565A8", "LV_IMAGE_HEADER_MAGIC", ".header.stride")):
-            errors.append(f"{image.relative_to(ROOT)} does not retain the LVGL 9 image contract")
+            errors.append(f"{image.name} does not retain the LVGL 9 image contract")
     return errors
 
 
 def check_workflows() -> list[str]:
+    workflows = ROOT / ".github/workflows"
+    product = json.loads((ROOT / ".github/product.json").read_text())
     errors = []
-    examples = (ROOT / ".github" / "workflows" / "esp-idf.yml").read_text(encoding="utf-8")
-    product = (ROOT / ".github" / "workflows" / "product-firmware.yml").read_text(encoding="utf-8")
-    arduino = (ROOT / ".github" / "workflows" / "arduino-policy.yml").read_text(encoding="utf-8")
-    docs = (ROOT / ".github" / "workflows" / "docs.yml").read_text(encoding="utf-8")
-    repository_policy = (ROOT / ".github" / "workflows" / "repository-policy.yml").read_text(encoding="utf-8")
-    exact_head = "${{ github.event.pull_request.head.sha || github.sha }}"
-    required_example = ("v6.1.1", "-B build-rev3_x -D SDKCONFIG=sdkconfig.rev3_x", "--profile rev3_x", "--build-dir build-rev3_x", "esp32p4-rev3_x-")
-    if any(token not in examples for token in required_example):
-        errors.append("ESP-IDF example workflow is missing the rev3_x 12x2 contract")
-    if examples.count(f"ref: {exact_head}") < 2 or examples.count(exact_head) < 5 or "--git-sha" not in examples:
-        errors.append("ESP-IDF workflow must check out and package the exact final head SHA")
-    required_product = ("examples/esp-idf/12_esp32-p4-eye", "v6.1.1", "-B build-${{ matrix.profile }} -D SDKCONFIG=sdkconfig.${{ matrix.profile }}", "rev1_3", "rev3_x", "retention-days: 14")
-    if any(token not in product for token in required_product):
-        errors.append("product firmware workflow is missing the two-profile artifact contract")
-    if product.count(f"ref: {exact_head}") < 2 or product.count(exact_head) < 5 or "--git-sha" not in product:
-        errors.append("product firmware workflow must check out and package the exact final head SHA")
-    required_arduino = (
-        "ARDUINO_CORE_VERSION: \"3.3.11\"",
-        "version: \"1.5.1\"",
-        "ChipVariant=postv3,PSRAM=enabled,FlashSize=16M,FlashMode=qio,FlashFreq=80,PartitionScheme=app3M_fat9M_16MB,UploadMode=default,UploadSpeed=921600",
-        "scripts/discover_arduino_examples.py",
-        "arduino-cli compile",
-        "version=1.6.0",
-        "version=9.3.0",
-        "GFX_Library_for_Arduino/library.properties",
-        "lvgl/src/demos/lv_demos.h",
-        "libraries/displays/gt911.cpp",
-        "Arduino build matrix",
-        "arduino_build_required",
-    )
-    if any(token not in arduino for token in required_arduino):
-        errors.append("Arduino workflow is missing the bundled-library 10-sketch compile contract")
-    if "arduino-cli lib install" in arduino:
-        errors.append("Arduino workflow must use the bundled GFX and LVGL trees instead of installing substitutes")
-    if "Package firmware" in arduino or "upload-artifact" in arduino.casefold():
-        errors.append("Arduino workflow must compile examples only and must not package firmware")
-    if f"ref: {exact_head}" not in docs or f"ref: {exact_head}" not in arduino or repository_policy.count(f"ref: {exact_head}") < 2:
-        errors.append("final-SHA validation workflows must explicitly check out the exact head")
+    if product["esp_idf"]["versions"] != [product["factory_firmware"]["esp_idf"]]:
+        errors.append("Examples and factory must use the same single ESP-IDF release")
+    if product["board_manager"]["board"] != "esp32_p4_wifi6_touch_lcd_3_5":
+        errors.append("Unexpected board selection")
+    if "esp32-repo-template/.github/workflows/build.yml@v1" not in (workflows / "build.yml").read_text():
+        errors.append("Missing shared build workflow")
+    firmware = (workflows / "product-firmware.yml").read_text()
+    for token in ("rev1_3", "rev3_x", "12_esp32-p4-eye", "retention-days: 14",
+                  "bmgr -b", "--git-sha", "github.event.pull_request.head.sha || github.sha"):
+        if token not in firmware:
+            errors.append(f"Revision workflow is missing {token}")
     return errors
 
 
@@ -335,7 +297,7 @@ def main() -> int:
     errors = check_arduino(policy)
     if not args.arduino_only:
         errors.extend(check_profiles(policy))
-        errors.extend(check_bsp(policy))
+        errors.extend(check_board_pack())
         errors.extend(check_example10_audio_codec_contract())
         errors.extend(check_display_config_contract())
         errors.extend(check_camera_sccb_pin_contract())
