@@ -143,8 +143,8 @@ static void app_album_index_indicator_apply_layout(const char *text)
         if (s_index_cont == NULL) {
             s_index_cont = lv_obj_create(album_ctx.canvas);
             lv_obj_set_size(s_index_cont, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-            lv_obj_clear_flag(s_index_cont, LV_OBJ_FLAG_SCROLLABLE);
-            lv_obj_clear_flag(s_index_cont, LV_OBJ_FLAG_CLICKABLE);
+            lv_obj_remove_flag(s_index_cont, LV_OBJ_FLAG_SCROLLABLE);
+            lv_obj_remove_flag(s_index_cont, LV_OBJ_FLAG_CLICKABLE);
             lv_obj_set_style_bg_color(s_index_cont, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_bg_opa(s_index_cont, LV_OPA_50, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_set_style_radius(s_index_cont, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -177,7 +177,7 @@ static void app_album_index_indicator_set_visible(bool visible)
         if (s_index_cont == NULL) break;
 
         if (visible) {
-            lv_obj_clear_flag(s_index_cont, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(s_index_cont, LV_OBJ_FLAG_HIDDEN);
             lv_obj_move_foreground(s_index_cont);
             break;
         }
@@ -217,7 +217,7 @@ static void app_album_no_data_label_set_visible(bool visible)
         if (s_no_data_label == NULL) break;
 
         if (visible) {
-            lv_obj_clear_flag(s_no_data_label, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(s_no_data_label, LV_OBJ_FLAG_HIDDEN);
             break;
         }
 
@@ -742,7 +742,7 @@ static esp_err_t app_album_load_current_image(void) {
 
     ESP_ERROR_CHECK(ppa_do_scale_rotate_mirror(album_ctx.ppa_handle, &srm_config));
 
-    swap_rgb565_bytes(album_ctx.canvas_buffer, album_ctx.canvas_width * album_ctx.canvas_height);
+
 
     while (true) {
         if (album_ctx.canvas_width < 2 || album_ctx.canvas_height <= 0) break;
@@ -776,12 +776,15 @@ static esp_err_t app_album_display_current_image(void) {
     
     // Set canvas buffer with decoded image
     if (enable_coco_od) {
+        // Detection and overlays use panel byte order, LVGL canvases use native RGB565.
+        swap_rgb565_bytes(album_ctx.canvas_buffer, album_ctx.canvas_width * album_ctx.canvas_height);
         app_coco_od_detect(album_ctx.canvas_buffer, album_ctx.canvas_width, album_ctx.canvas_height);
+        swap_rgb565_bytes(album_ctx.canvas_buffer, album_ctx.canvas_width * album_ctx.canvas_height);
     }
     bsp_display_lock(0);
     lv_canvas_set_buffer(album_ctx.canvas, album_ctx.canvas_buffer, 
                          album_ctx.canvas_width, album_ctx.canvas_height, 
-                         LV_IMG_CF_TRUE_COLOR);
+                         LV_COLOR_FORMAT_RGB565);
     
     // Add photo index indicator
     if (album_ctx.count > 0) {
@@ -857,7 +860,7 @@ static void app_album_show_no_data_message(void) {
     // Set canvas buffer
     lv_canvas_set_buffer(album_ctx.canvas, album_ctx.canvas_buffer, 
                          album_ctx.canvas_width, album_ctx.canvas_height, 
-                         LV_IMG_CF_TRUE_COLOR);
+                         LV_COLOR_FORMAT_RGB565);
 
     app_album_index_indicator_set_visible(false);
     app_album_no_data_label_apply_layout();
@@ -911,7 +914,7 @@ esp_err_t app_album_delete_current_image(void) {
             bsp_display_lock(0);
             lv_canvas_set_buffer(album_ctx.canvas, album_ctx.canvas_buffer, 
                                 album_ctx.canvas_width, album_ctx.canvas_height, 
-                                LV_IMG_CF_TRUE_COLOR);
+                                LV_COLOR_FORMAT_RGB565);
             lv_obj_invalidate(album_ctx.canvas);
             bsp_display_unlock();
         }
@@ -976,10 +979,10 @@ esp_err_t app_album_init(lv_obj_t *parent) {
         int disp_w = 0;
         int disp_h = 0;
         while(true) {
-            lv_disp_t *disp = lv_disp_get_default();
+            lv_display_t *disp = lv_display_get_default();
             if (disp == NULL) break;
-            disp_w = (int)lv_disp_get_hor_res(disp);
-            disp_h = (int)lv_disp_get_ver_res(disp);
+            disp_w = (int)lv_display_get_horizontal_resolution(disp);
+            disp_h = (int)lv_display_get_vertical_resolution(disp);
             break;
         }
 
@@ -1027,7 +1030,7 @@ esp_err_t app_album_init(lv_obj_t *parent) {
     bsp_display_lock(0);
     lv_canvas_set_buffer(album_ctx.canvas, album_ctx.canvas_buffer, 
                          album_ctx.canvas_width, album_ctx.canvas_height, 
-                         LV_IMG_CF_TRUE_COLOR);
+                         LV_COLOR_FORMAT_RGB565);
     bsp_display_unlock();
     
     // Scan images from SD card

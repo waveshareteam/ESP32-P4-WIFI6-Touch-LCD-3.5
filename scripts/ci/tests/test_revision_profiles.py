@@ -188,7 +188,7 @@ class RevisionProfileTests(unittest.TestCase):
             manifest.write_text(
                 "dependencies:\n"
                 "  lvgl/lvgl:\n"
-                "    version: \"8.3.*\"\n"
+                "    version: \"9.4.*\"\n"
                 "    public: true\n"
                 "  espressif/esp_lvgl_port:\n"
                 "    version: \"2.8.0~1\"\n",
@@ -197,7 +197,7 @@ class RevisionProfileTests(unittest.TestCase):
             images = root / "images"
             images.mkdir()
             (images / "ui_img_test.c").write_text(
-                "lv_img_dsc_t LV_IMG_CF always_zero", encoding="utf-8"
+                "invalid image descriptor", encoding="utf-8"
             )
             errors = POLICY.check_example12_lvgl_contract(manifest, images)
 

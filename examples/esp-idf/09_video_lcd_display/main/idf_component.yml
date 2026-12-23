@@ -8,3 +8,7 @@ dependencies:
   esp_video:
     version: ">=2.2,<3.0"
     public: true
+
+  lvgl/lvgl:
+    version: "9.4.*"
+    public: true

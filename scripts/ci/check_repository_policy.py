@@ -265,10 +265,10 @@ def check_example12_lvgl_contract(
     manifest = manifest_path.read_text(encoding="utf-8")
     lvgl = manifest_dependency_block(manifest, "lvgl/lvgl")
     if lvgl is None:
-        errors.append("Example 12 must directly depend on lvgl/lvgl 8.3.*")
+        errors.append("Example 12 must directly depend on lvgl/lvgl 9.4.*")
     else:
-        if not re.search(r'^    version:\s*["\']?8\.3\.\*["\']?\s*$', lvgl, re.MULTILINE):
-            errors.append("Example 12 must pin lvgl/lvgl to 8.3.*")
+        if not re.search(r'^    version:\s*["\']?9\.4\.\*["\']?\s*$', lvgl, re.MULTILINE):
+            errors.append("Example 12 must pin lvgl/lvgl to 9.4.*")
         if not re.search(r"^    public:\s*true\s*$", lvgl, re.MULTILINE):
             errors.append("Example 12 lvgl/lvgl dependency must be public")
     if manifest_dependency_block(manifest, "espressif/esp_lvgl_port") is not None:
@@ -279,8 +279,8 @@ def check_example12_lvgl_contract(
         errors.append(f"Example 12 must retain 21 SquareLine image C files, found {len(images)}")
     for image in images:
         text = image.read_text(encoding="utf-8")
-        if not all(marker in text for marker in ("lv_img_dsc_t", "LV_IMG_CF", "always_zero")):
-            errors.append(f"{image.relative_to(ROOT)} does not retain the LVGL 8 image contract")
+        if not all(marker in text for marker in ("lv_image_dsc_t", "LV_COLOR_FORMAT_RGB565A8", "LV_IMAGE_HEADER_MAGIC", ".header.stride")):
+            errors.append(f"{image.relative_to(ROOT)} does not retain the LVGL 9 image contract")
     return errors
 
 
