@@ -6,9 +6,5 @@ dependencies:
     public: true
 
   esp_video:
-    matches:
-      - if: "idf_version >=6.0"
-        version: ">=2.2,<3.0"
-      - if: "idf_version <6.0"
-        version: "0.8.*"
+    version: ">=2.2,<3.0"
     public: true

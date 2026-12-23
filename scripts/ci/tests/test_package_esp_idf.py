@@ -36,7 +36,7 @@ class PackageEspIdfTests(unittest.TestCase):
         (build / "boot.bin").write_bytes(b"boot")
         (build / "app.bin").write_bytes(self.p4_image())
         (build / "flasher_args.json").write_text(json.dumps({"flash_files": {"0x1000": "boot.bin", "0x10000": "app.bin"}, "write_flash_args": ["--flash_mode", "dio"]}), encoding="utf-8")
-        return argparse.Namespace(project="example", idf_version="v6.0.2", profile=profile, build_dir=f"build-{profile}", target="esp32p4", git_sha="0123456789ABCDEF0123456789ABCDEF01234567", baud=460800, output_root="artifacts")
+        return argparse.Namespace(project="example", idf_version="v6.1.1", profile=profile, build_dir=f"build-{profile}", target="esp32p4", git_sha="0123456789ABCDEF0123456789ABCDEF01234567", baud=460800, output_root="artifacts")
 
     def test_package_includes_profile_schema_and_hashes(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

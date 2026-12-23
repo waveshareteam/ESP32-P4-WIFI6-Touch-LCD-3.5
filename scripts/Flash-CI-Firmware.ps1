@@ -24,7 +24,7 @@ $ProjectNames = @(
     '09_video_lcd_display', '10_mp4_player', '11_esp_brookesia_phone',
     '12_esp32-p4-eye'
 )
-$Versions = @('v5.5.5', 'v6.0.2')
+$Versions = @('v6.1.1')
 $Items = @()
 $itemIndex = 1
 foreach ($projectName in $ProjectNames) {
@@ -40,10 +40,10 @@ foreach ($projectName in $ProjectNames) {
     }
 }
 foreach ($profile in @('rev1_3', 'rev3_x')) {
-    $prefix = "product-firmware-v6.0.2-esp32p4-$profile-"
+    $prefix = "product-firmware-v6.1.1-esp32p4-$profile-"
     $Items += [pscustomobject]@{
         Index = $itemIndex; Workflow = 'product-firmware.yml'; Profile = $profile
-        Name = '12_esp32-p4-eye'; Framework = $ExpectedFramework; Version = 'v6.0.2'
+        Name = '12_esp32-p4-eye'; Framework = $ExpectedFramework; Version = 'v6.1.1'
         SourceProject = 'examples/esp-idf/12_esp32-p4-eye'; Prefix = $prefix
         Artifact = "$prefix<final-sha>"; BuildSha = '<final-sha>'; Run = $null
     }
@@ -382,7 +382,7 @@ function Invoke-FlashItem($Item, $State, [string]$StateFile, [string]$FlashPort,
 }
 
 function Invoke-SelfTest {
-    if ($Items.Count -ne 26 -or @($Items | Where-Object Profile -eq 'rev1_3').Count -ne 1 -or @($Items | Where-Object Profile -eq 'rev3_x').Count -ne 25) { throw 'SelfTest expected one rev1_3 and 25 rev3_x items.' }
+    if ($Items.Count -ne 14 -or @($Items | Where-Object Profile -eq 'rev1_3').Count -ne 1 -or @($Items | Where-Object Profile -eq 'rev3_x').Count -ne 13) { throw 'SelfTest expected one rev1_3 and 13 rev3_x items.' }
     if ((Parse-SiliconProbe 'Chip is ESP32-P4 (revision v1.3)').Profile -ne 'rev1_3' -or (Parse-SiliconProbe 'Chip is ESP32-P4 (revision v3.0)').Profile -ne 'rev3_x') { throw 'SelfTest silicon profile routing failed.' }
     $unsupportedRevisions = @(
         [pscustomobject]@{ Major = 0; Minor = 9 }
@@ -437,7 +437,7 @@ function Invoke-SelfTest {
         $rejected = $false; try { [void](Test-PackageManifest $root $item $sha) } catch { $rejected = $true }; if (-not $rejected) { throw 'SelfTest did not reject --erase-all.' }
     }
     finally { if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force } }
-    Write-Output 'SELF_TEST_OK items=26 rev1_3=1 rev3_x=25 unsupportedRevisionsRejected=0.9,2.0,4.0 hashVerifiedSegments=2 eraseAllRejected=true capacityContract=true stateVersionReset=true portBoundRecovery=true completedTransition=true jsonRoundTrip=true'
+    Write-Output 'SELF_TEST_OK items=14 rev1_3=1 rev3_x=13 unsupportedRevisionsRejected=0.9,2.0,4.0 hashVerifiedSegments=2 eraseAllRejected=true capacityContract=true stateVersionReset=true portBoundRecovery=true completedTransition=true jsonRoundTrip=true'
 }
 
 if ($SelfTest) { Invoke-SelfTest; return }

@@ -62,7 +62,7 @@ jobs:
       - name: Build maintained product firmware
         uses: espressif/esp-idf-ci-action@9d38657f3d789ca759b2b37aaf5ceffbc42c4f0d # v1
         with:
-          esp_idf_version: v6.0.2
+          esp_idf_version: v6.1.1
           target: esp32p4
           path: examples/esp-idf/12_esp32-p4-eye
           command: >-
@@ -72,7 +72,7 @@ jobs:
         run: >-
           python3 scripts/ci/package_esp_idf.py
           --project examples/esp-idf/12_esp32-p4-eye
-          --idf-version v6.0.2
+          --idf-version v6.1.1
           --target esp32p4
           --git-sha "${{ github.event.pull_request.head.sha || github.sha }}"
           --profile ${{ matrix.profile }}
@@ -80,7 +80,7 @@ jobs:
       - name: Upload product firmware
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: product-firmware-v6.0.2-esp32p4-${{ matrix.profile }}-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ci-artifacts/v6.0.2-12_esp32-p4-eye-${{ matrix.profile }}
+          name: product-firmware-v6.1.1-esp32p4-${{ matrix.profile }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ci-artifacts/v6.1.1-12_esp32-p4-eye-${{ matrix.profile }}
           if-no-files-found: error
           retention-days: 14

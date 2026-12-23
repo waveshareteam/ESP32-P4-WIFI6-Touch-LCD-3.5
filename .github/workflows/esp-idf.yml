@@ -81,8 +81,7 @@ jobs:
       max-parallel: 6
       matrix:
         idf:
-          - v5.5.5
-          - v6.0.2
+          - v6.1.1
         example: ${{ fromJSON(needs.classify.outputs.examples) }}
     steps:
       - name: Check out repository

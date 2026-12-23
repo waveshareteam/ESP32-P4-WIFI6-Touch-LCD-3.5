@@ -292,12 +292,12 @@ def check_workflows() -> list[str]:
     docs = (ROOT / ".github" / "workflows" / "docs.yml").read_text(encoding="utf-8")
     repository_policy = (ROOT / ".github" / "workflows" / "repository-policy.yml").read_text(encoding="utf-8")
     exact_head = "${{ github.event.pull_request.head.sha || github.sha }}"
-    required_example = ("v5.5.5", "v6.0.2", "-B build-rev3_x -D SDKCONFIG=sdkconfig.rev3_x", "--profile rev3_x", "--build-dir build-rev3_x", "esp32p4-rev3_x-")
+    required_example = ("v6.1.1", "-B build-rev3_x -D SDKCONFIG=sdkconfig.rev3_x", "--profile rev3_x", "--build-dir build-rev3_x", "esp32p4-rev3_x-")
     if any(token not in examples for token in required_example):
         errors.append("ESP-IDF example workflow is missing the rev3_x 12x2 contract")
     if examples.count(f"ref: {exact_head}") < 2 or examples.count(exact_head) < 5 or "--git-sha" not in examples:
         errors.append("ESP-IDF workflow must check out and package the exact final head SHA")
-    required_product = ("examples/esp-idf/12_esp32-p4-eye", "v6.0.2", "-B build-${{ matrix.profile }} -D SDKCONFIG=sdkconfig.${{ matrix.profile }}", "rev1_3", "rev3_x", "retention-days: 14")
+    required_product = ("examples/esp-idf/12_esp32-p4-eye", "v6.1.1", "-B build-${{ matrix.profile }} -D SDKCONFIG=sdkconfig.${{ matrix.profile }}", "rev1_3", "rev3_x", "retention-days: 14")
     if any(token not in product for token in required_product):
         errors.append("product firmware workflow is missing the two-profile artifact contract")
     if product.count(f"ref: {exact_head}") < 2 or product.count(exact_head) < 5 or "--git-sha" not in product:
