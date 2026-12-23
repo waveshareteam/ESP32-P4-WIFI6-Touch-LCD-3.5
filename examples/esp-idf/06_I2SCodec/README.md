@@ -1,24 +1,31 @@
-# ES8311 I2S codec demo
+# 06_I2SCodec
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-This example drives the onboard ES8311 codec over I2C and full-duplex I2S. The
-product defaults are I2C SDA/SCL GPIO 7/8; I2S MCLK 13, BCLK 12, LRCLK 10,
-speaker data 9, microphone data 11, and amplifier enable 53.
+## What It Does
 
-Audio runs at 16 kHz, 16-bit stereo with an MCLK multiple of 384. `Example
-Configuration` provides two modes:
+Drives the ES8311 at 16 kHz with 16-bit stereo I2S and a 384 fs master clock.
 
-- `music` (default) repeatedly plays the embedded `canon.pcm` sample;
-- `echo` reads the onboard microphone and writes it to the output, with
-  configurable microphone gain and playback volume.
+## Hardware Required
 
-```text
+ESP32-P4-WIFI6-Touch-LCD-3.5 development board and USB data cable.
+
+## How to Run
+
+Activate ESP-IDF v6.1.1 and check the [silicon revision](../../../docs/revisions.md). Run these commands in this directory. Choose `music` or `echo` under `Example Configuration`.
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
 idf.py menuconfig
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-Start with a low volume, especially in echo mode, to avoid acoustic feedback.
-Compile success does not verify microphone polarity, speaker output, noise, or
-gain on the physical board.
+## Expected Result
+
+Music mode loops the bundled `canon.pcm`. Echo mode routes microphone input to the speaker.
+
+## Troubleshooting
+
+Start with low volume to avoid feedback in echo mode.

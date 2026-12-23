@@ -1,16 +1,30 @@
-# Minimal project skeleton
+# 01_HowToCreateProject
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-This is the smallest project layout in the repository: a root `CMakeLists.txt`,
-a `main` component, and an empty `app_main()`. It is intended as a clean starting
-point for a new ESP-IDF application, not as a hardware demonstration.
+## What It Does
 
-```text
+Provides a minimal ESP-IDF application with an empty `app_main`.
+
+## Hardware Required
+
+ESP32-P4-WIFI6-Touch-LCD-3.5 development board and USB data cable.
+
+## How to Run
+
+Activate ESP-IDF v6.1.1 and check the [silicon revision](../../../docs/revisions.md). Run these commands in this directory.
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-The unmodified application produces no serial output and initializes no board
-peripherals. Add dependencies and BSP initialization deliberately as the project
-grows. Repository CI checks this skeleton with ESP-IDF v5.5.5 and v6.0.2.
+## Expected Result
+
+The boot log appears and the main task returns.
+
+## Troubleshooting
+
+Add your code to `main/main.c` to produce application output.

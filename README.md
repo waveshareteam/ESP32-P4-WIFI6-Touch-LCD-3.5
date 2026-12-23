@@ -1,37 +1,27 @@
 <div align="center">
   <h1>ESP32-P4-WIFI6-Touch-LCD-3.5</h1>
-  <p><strong>ESP32-P4 3.5-inch 320 × 480 SPI LCD smart vision development board</strong></p>
+  <p><strong>ESP32-P4 development board with a 3.5-inch 320 × 480 SPI touchscreen</strong></p>
+  <p><strong>English</strong> | <a href="README_ZH.md">简体中文</a></p>
   <p>
-    <a href="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5/actions/workflows/esp-idf.yml"><img alt="ESP-IDF Examples" src="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5/actions/workflows/esp-idf.yml/badge.svg"></a>
-    <a href="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5/actions/workflows/docs.yml"><img alt="Documentation" src="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5/actions/workflows/docs.yml/badge.svg"></a>
+    <a href="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5/actions/workflows/build.yml"><img alt="Build" src="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5/actions/workflows/build.yml/badge.svg"></a>
+    <a href="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5"></a>
     <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5"></a>
   </p>
   <p>
-    <a href="README_ZH.md">中文</a> ·
-    <a href="https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-3.5.htm">🌐 Product Page</a> ·
-    <a href="https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5">📚 Documentation</a> ·
-    <a href="#-firmware">📦 Firmware</a> ·
-    <a href="examples/esp-idf/">🧩 ESP-IDF Examples</a> ·
-    <a href="examples/arduino/">🔧 Arduino Examples</a> ·
-    <a href="schematic/ESP32-P4-WIFI6-Touch-LCD-3.5-schematic.pdf">🧾 Schematic</a>
+    <a href="https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-3.5.htm">🛒 Product</a> &middot;
+    <a href="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5/releases/latest">📦 Firmware</a> &middot;
+    <a href="examples/esp-idf/">🧩 ESP-IDF</a> &middot;
+    <a href="examples/arduino/examples/">🔧 Arduino</a> &middot;
+    <a href="https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5">📖 Documentation</a>
   </p>
-  <img src="assets/ESP32-P4-WIFI6-Touch-LCD-3.5-details-1.jpg" alt="Front and rear views of the Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5 development board" width="600">
+  <p><img src="docs/images/esp32-p4-wifi6-touch-lcd-3.5.jpg" alt="ESP32-P4-WIFI6-Touch-LCD-3.5 development board" width="500"></p>
 </div>
 
 ---
 
 ## ✨ Overview
 
-This repository provides first-party ESP-IDF examples, a bundled
-firmware image, and the schematic for the Waveshare
-ESP32-P4-WIFI6-Touch-LCD-3.5.
-
-The board combines an ESP32-P4 application processor with an ESP32-C6 wireless
-coprocessor, a 3.5-inch capacitive touch display, camera, audio, storage, and
-power-management peripherals. It is designed for smart displays, voice and
-vision interfaces, edge AI, and other interactive embedded applications.
-
-## 🖥️ Hardware Overview
+The ESP32-P4 handles the display, audio and camera processing. An onboard ESP32-C6 provides wireless connectivity over SDIO. This repository includes ESP-IDF projects, Arduino sketches, factory source and tested recovery images.
 
 | Feature | Device / interface |
 | --- | --- |
@@ -45,155 +35,71 @@ vision interfaces, edge AI, and other interactive embedded applications.
 | Power | AXP2101 power management and a 3.7 V lithium battery connector |
 | Storage | MicroSD card slot using SDIO 3.0 |
 | USB | USB-UART Type-C and USB 2.0 High-Speed OTG Type-C |
-| Hardware files | [Schematic](schematic/ESP32-P4-WIFI6-Touch-LCD-3.5-schematic.pdf) |
+| Board definition | `waveshare/waveshare_boards` 0.3.9 |
 
-> [!NOTE]
-> Wireless connectivity is provided by the onboard ESP32-C6 coprocessor; the
-> ESP32-P4 itself does not contain a Wi-Fi or Bluetooth radio.
+## 📦 Quick Start
 
-## 🚀 Getting Started
+1. Check the [silicon revision](docs/revisions.md). Standard example packages target rev3.x. For rev1.x, build from source with the matching profile.
+2. Choose a matching `*-combined.zip` from the [release page](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5/releases/latest). If no package matches, open an example below.
+3. Extract the package, run `python -m pip install esptool` and connect the board with a USB data cable.
+4. Replace `<PORT>` with the serial port and run `flash_combined.bat <PORT>` or `./flash_combined.sh <PORT>` as described in the package. Reset the board.
 
-1. Read the official [product documentation](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5).
-2. To restore the factory demonstration, download the appropriate tested image and follow the instructions in [`firmware/`](firmware/).
-3. Install the ESP-IDF version required by the example you want to use.
-4. Open a project under [`examples/esp-idf/`](examples/esp-idf/) and review its
-   configuration files.
-5. Set the target to `esp32p4`, then configure, build, flash, and monitor the
-   selected project with ESP-IDF.
+To restore the factory demo, download the `FactoryOnly` image from [`firmware`](firmware/) for your product version. Use `20261119` for V1.3 and `20261105` for V3.2.
 
-New example configurations default to the `rev3_x` ESP32-P4 silicon profile.
-Use `rev1_3` only when a chip probe or other authoritative source confirms
-rev1.x silicon (including rev1.3). The names identify silicon revision, not PCB
-or product hardware revision; the profiles have incompatible binaries. See the
-[CI guide](docs/ci.md#esp32-p4-revision-profiles) for the explicit profile
-selection command and configuration differences.
+## 🧪 Examples
 
-See the [revision guide](docs/revisions.md) before changing a chip-variant or
-MIPI DSI clock setting. Those choices are silicon-revision settings, not PCB
-revision labels.
+### ESP-IDF
 
-The Wi-Fi example communicates through the ESP32-C6 coprocessor. Keep the host
-components and coprocessor firmware compatible when changing its dependencies.
-
-## 🧪 ESP-IDF Examples
-
-| Example | Focus |
+| Example | Main feature |
 | --- | --- |
-| [01_HowToCreateProject](examples/esp-idf/01_HowToCreateProject/) | Minimal ESP-IDF project structure |
-| [02_HelloWorld](examples/esp-idf/02_HelloWorld/) | Basic application and system information |
-| [03_i2c_tools](examples/esp-idf/03_i2c_tools/) | I2C bus tools and device discovery |
-| [04_wifistation](examples/esp-idf/04_wifistation/) | Wi-Fi station through the ESP32-C6 coprocessor |
-| [05_sdmmc](examples/esp-idf/05_sdmmc/) | MicroSD card access |
-| [06_I2SCodec](examples/esp-idf/06_I2SCodec/) | ES8311 audio input and output |
-| [07_Displaycolorbar](examples/esp-idf/07_Displaycolorbar/) | LCD bring-up and color bars |
-| [08_lvgl_demo_v9](examples/esp-idf/08_lvgl_demo_v9/) | LVGL 9 display and touch demo |
-| [09_video_lcd_display](examples/esp-idf/09_video_lcd_display/) | OV5647 camera video on the LCD |
-| [10_mp4_player](examples/esp-idf/10_mp4_player/) | MP4 playback with video and audio |
-| [11_esp_brookesia_phone](examples/esp-idf/11_esp_brookesia_phone/) | ESP-Brookesia phone-style UI |
-| [12_esp32-p4-eye](examples/esp-idf/12_esp32-p4-eye/) | Camera, album, and on-device vision demo |
+| [01_HowToCreateProject](examples/esp-idf/01_HowToCreateProject/) | Minimal project |
+| [02_HelloWorld](examples/esp-idf/02_HelloWorld/) | Chip information and restart |
+| [03_i2c_tools](examples/esp-idf/03_i2c_tools/) | Interactive I2C console |
+| [04_wifistation](examples/esp-idf/04_wifistation/) | Hosted Wi-Fi station |
+| [05_sdmmc](examples/esp-idf/05_sdmmc/) | SDMMC file operations |
+| [06_I2SCodec](examples/esp-idf/06_I2SCodec/) | ES8311 playback and microphone echo |
+| [07_Displaycolorbar](examples/esp-idf/07_Displaycolorbar/) | SPI color bars |
+| [08_lvgl_demo_v9](examples/esp-idf/08_lvgl_demo_v9/) | LVGL 9 benchmark |
+| [09_video_lcd_display](examples/esp-idf/09_video_lcd_display/) | Live camera preview |
+| [10_mp4_player](examples/esp-idf/10_mp4_player/) | SD card video player |
+| [11_esp_brookesia_phone](examples/esp-idf/11_esp_brookesia_phone/) | ESP-Brookesia phone interface |
+| [12_esp32-p4-eye](examples/esp-idf/12_esp32-p4-eye/) | Camera, album, recording and on-device detection |
 
-## 🧪 Arduino Examples
+### Arduino
 
-[`examples/arduino/`](examples/arduino/) provides ten first-party sketches:
-Hello World, ASCII table, drawing board, LVGL 9, Wi-Fi analyzer, camera preview,
-camera ISP tuning, SD card, audio playback, and microphone recording. Install
-Arduino-ESP32 3.3.11 with `ChipVariant=postv3` for the default rev3.x silicon
-configuration. Use `ChipVariant=prev3` only for confirmed rev1.x silicon,
-including rev1.3. The repository keeps the complete LCD-5 Arduino library
-baseline, including GFX Library for Arduino 1.6.0, LVGL 9.3.0, the full LVGL
-configuration, and the display/touch helpers. LCD-3.5 sketches use the bundled
-`Waveshare_LCD35` board layer for the ST7796 hardware. See the
-[Arduino guide](examples/arduino/README.md) for the board options, bundled
-libraries, touch probing, and each sketch's scope.
-
-| Sketch | Focus |
+| Example | Main feature |
 | --- | --- |
-| [01_HelloWorld](examples/arduino/examples/01_HelloWorld/) | ST7796 color bars and text |
-| [02_AsciiTable](examples/arduino/examples/02_AsciiTable/) | ST7796 ASCII character table |
-| [03_Drawing_board](examples/arduino/examples/03_Drawing_board/) | Display drawing and touch |
-| [04_LVGLV9_Arduino](examples/arduino/examples/04_LVGLV9_Arduino/) | LVGL 9 display and touch |
-| [05_GFX_ESPWiFiAnalyzer](examples/arduino/examples/05_GFX_ESPWiFiAnalyzer/) | Wi-Fi scan display |
+| [01_HelloWorld](examples/arduino/examples/01_HelloWorld/) | Color and text test |
+| [02_AsciiTable](examples/arduino/examples/02_AsciiTable/) | ASCII character grid |
+| [03_Drawing_board](examples/arduino/examples/03_Drawing_board/) | Touch drawing board |
+| [04_LVGLV9_Arduino](examples/arduino/examples/04_LVGLV9_Arduino/) | LVGL 9 widgets |
+| [05_GFX_ESPWiFiAnalyzer](examples/arduino/examples/05_GFX_ESPWiFiAnalyzer/) | Wi-Fi channel analyzer |
 | [06_Camera_Preview](examples/arduino/examples/06_Camera_Preview/) | OV5647 preview |
-| [07_Camera_ISP_Tuning](examples/arduino/examples/07_Camera_ISP_Tuning/) | OV5647 ISP controls |
-| [08_SD_Card](examples/arduino/examples/08_SD_Card/) | MicroSD access |
-| [09_Audio_Playback](examples/arduino/examples/09_Audio_Playback/) | Audio playback |
-| [10_Mic_Record](examples/arduino/examples/10_Mic_Record/) | Microphone capture |
+| [07_Camera_ISP_Tuning](examples/arduino/examples/07_Camera_ISP_Tuning/) | Interactive ISP tuning |
+| [08_SD_Card](examples/arduino/examples/08_SD_Card/) | MicroSD read and write |
+| [09_Audio_Playback](examples/arduino/examples/09_Audio_Playback/) | ES8311 melody playback |
+| [10_Mic_Record](examples/arduino/examples/10_Mic_Record/) | Microphone sample levels |
 
-## ✅ Continuous Integration
+## 🛠️ Development Environment
 
-The [ESP-IDF Examples workflow](.github/workflows/esp-idf.yml) dynamically
-discovers every direct project under `examples/esp-idf/` and classifies the
-complete Git diff. Project-local source changes build only the affected project;
-shared, workflow, or unknown build inputs select all projects. Documentation and
-governance changes still report the stable CI gate but skip the firmware matrix.
-The standard matrix remains 12 projects × ESP-IDF v5.5.5/v6.0.2 = 24 builds,
-all using the `rev3_x` profile for rev3.x silicon; it is not doubled for every silicon
-revision. The maintained product source, `12_esp32-p4-eye`, additionally has
-profile-qualified `rev1_3` and `rev3_x` product jobs/artifacts on IDF v6.0.2.
-Those profiles use incompatible binaries and separate sdkconfigs/build
-directories. See the [CI guide](docs/ci.md) for exact profile settings and
-flashing safeguards.
+| Framework | Version | Examples |
+| --- | --- | ---: |
+| ESP-IDF | `v6.1.1` | 12 |
+| Arduino-ESP32 | `3.3.11` | 10 |
 
-Arduino CI separately discovers and compiles all ten Arduino sketches against
-Arduino-ESP32 3.3.11 using the `postv3` default. A successful build remains
-compile evidence only; it does not prove display, touch, camera, audio, SD, or
-external-interface operation on a board.
+See the [ESP-IDF](examples/esp-idf/) and [Arduino](examples/arduino/) setup guides. The [factory project](examples/factory/) also uses ESP-IDF v6.1.1.
 
-Every successful matrix entry uploads a flashable artifact derived from that
-project's `flasher_args.json`. The checked-in prebuilt image under `firmware/`
-is intentionally excluded. See the [CI guide](docs/ci.md) for diff routing,
-project selection, version updates, artifact contents, required-check behavior,
-and validation boundaries.
+## 📚 Resources
 
-## 📦 Firmware <a id="-firmware"></a>
+- [Schematic](hardware/schematic/ESP32-P4-WIFI6-Touch-LCD-3.5-schematic.pdf)
+- [Product page](https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-3.5.htm)
+- [Wiki](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5)
 
-Tested factory firmware and flashing instructions are available in
-[`firmware/`](firmware/). The directory includes factory firmware for V1.3 and
-V3.2; select the file appropriate for your product version.
+## 🤝 Support
 
-The Brookesia source and build instructions are available in
-[`firmware/brookesia/`](firmware/brookesia/). Source CI never repackages or
-re-uploads these files; any replacement requires separate release provenance and
-hardware-validation evidence.
-
-## 🗂️ Repository Layout
-
-| Path | Purpose |
-| --- | --- |
-| [`examples/esp-idf/`](examples/esp-idf/) | First-party ESP-IDF projects |
-| [`examples/arduino/`](examples/arduino/) | First-party Arduino sketches and board library |
-| [`firmware/`](firmware/) | Prebuilt firmware image |
-| [`schematic/`](schematic/) | Product schematic |
-| [`assets/`](assets/) | Product images used by the documentation |
-| [`docs/`](docs/) | CI, component, revision, and maintenance policy |
-| [`.github/workflows/`](.github/workflows/) | Example, product-firmware, repository-policy, and documentation CI |
-| [`scripts/`](scripts/) | CI discovery, artifact packaging, and documentation validation helpers |
-
-## 📚 Documentation and Support
-
-- [Product Page](https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-3.5.htm)
-- [Product Documentation](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5)
-- [Schematic](schematic/ESP32-P4-WIFI6-Touch-LCD-3.5-schematic.pdf)
-- [CI and artifact policy](docs/ci.md)
-- [Component maintenance policy](docs/components.md)
-- [ESP32-P4 silicon revision guide](docs/revisions.md)
-- [Contributing guide](CONTRIBUTING.md)
-- [Support guide](SUPPORT.md)
-- [Open an Issue](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5/issues/new)
-
-When reporting a problem, include the example path, ESP-IDF version,
-reproduction steps, expected behavior, actual behavior, and relevant serial
-logs. For product support, also provide the order number when contacting
-Waveshare.
-
-A green Actions run is compile-and-package evidence, not board-level proof.
-Display, touch, camera, audio, storage, USB, power, and ESP32-C6 hosted-wireless
-behavior must still be validated on the target hardware; this repository makes
-no hardware-validation claim.
+- Example or repository problem: [open an issue](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5/issues/new/choose).
+- Product usage, hardware or order questions: [Waveshare support](https://service.waveshare.com/).
 
 ## 📄 License
 
-This repository is licensed under the Apache License 2.0. See
-[LICENSE](LICENSE).
-
-Bundled third-party components remain subject to their respective licenses.
+Apache License 2.0. See [LICENSE](LICENSE).

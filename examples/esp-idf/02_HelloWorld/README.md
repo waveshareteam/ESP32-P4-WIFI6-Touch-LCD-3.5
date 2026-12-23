@@ -1,16 +1,30 @@
-# Hello world and system information
+# 02_HelloWorld
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-This example prints `Hello world!`, the detected target and core count, silicon
-revision, flash size/type, and minimum free heap. It then counts down for ten
-seconds and restarts the chip.
+## What It Does
 
-```text
+Reports the processor, flash size and minimum free heap.
+
+## Hardware Required
+
+ESP32-P4-WIFI6-Touch-LCD-3.5 development board and USB data cable.
+
+## How to Run
+
+Activate ESP-IDF v6.1.1 and check the [silicon revision](../../../docs/revisions.md). Run these commands in this directory.
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-No product peripheral, network credential, or storage device is required. A
-pytest smoke test checks the greeting; additional test targets support the Linux
-host and ESP32 QEMU paths inherited from the ESP-IDF example.
+## Expected Result
+
+The serial monitor prints `Hello world!` and a countdown before each restart.
+
+## Troubleshooting
+
+Repeated restarts are intentional.

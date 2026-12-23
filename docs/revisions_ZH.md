@@ -13,10 +13,25 @@
 | rev1.x，含 rev1.3（`[1.0, 2.0)`） | `rev1_3` | `prev3` | 否 |
 | rev3.x（`[3.0, 4.0)`） | `rev3_x` | `postv3` | 是 |
 
-新建 ESP-IDF 示例配置默认使用 `rev3_x`，对应的 Arduino 默认项为
-`ChipVariant=postv3`。只有已确认芯片属于 rev1.x 时才使用 `rev1_3` 或 `prev3`；两种
-二进制不能交叉烧录到 rev3.x 或 rev1.x 芯片。ESP-IDF profile 命令和制品保护见
-[CI 说明](ci_ZH.md#esp32-p4-芯片版本配置)。
+## 按芯片版本构建
+
+在 ESP-IDF v6.1.1 示例目录内完成选板，再执行与芯片对应的一条命令。配置和构建目录必须分开，两个版本的镜像不能混用。
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
+idf.py -B build-rev3_x -D SDKCONFIG=sdkconfig.rev3_x -D WAVESHARE_REVISION_PROFILE=rev3_x set-target esp32p4 build
+```
+
+仅 rev1.x 使用下列命令替换上面的最后一行。
+
+```bash
+idf.py -B build-rev1_3 -D SDKCONFIG=sdkconfig.rev1_3 -D WAVESHARE_REVISION_PROFILE=rev1_3 set-target esp32p4 build
+```
+
+[出厂工程](../examples/factory/README_ZH.md)采用独立的芯片配置，默认最低芯片版本为 3.1。恢复演示时按[实测固件表](../firmware/README_ZH.md)中的产品版本选文件。
+
+Windows 验证工具 [Flash-CI-Firmware.cmd](../.github/revision/Flash-CI-Firmware.cmd) 使用 Product Firmware 工作流的专用包。rev3.x 全套测试需为当前提交手动运行该工作流并启用 `windows_suite`。工具需要状态干净的分支、对应提交的非草稿 PR 和成功的工作流记录，会核对芯片版本、提交、文件散列值和 Flash 范围。
 
 ## MIPI DSI 时钟选择
 

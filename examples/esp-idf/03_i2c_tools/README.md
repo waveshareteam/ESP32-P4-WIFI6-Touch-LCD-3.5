@@ -1,21 +1,30 @@
-# Interactive I2C tools
+# 03_i2c_tools
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-This example starts an ESP-IDF console REPL and registers `i2cconfig`,
-`i2cdetect`, `i2cget`, `i2cset`, and `i2cdump`. On this product, the default I2C
-bus is port 0 with SCL on GPIO 8 and SDA on GPIO 7.
+## What It Does
 
-Internal pull-ups are disabled by default; use the product's existing I2C bus or
-provide suitable external pull-ups when attaching another device. The default
-configuration stores command history in a FAT partition at `/data/history.txt`.
+Opens an I2C console with scan, register read, write and dump commands.
 
-```text
+## Hardware Required
+
+ESP32-P4-WIFI6-Touch-LCD-3.5 development board and USB data cable.
+
+## How to Run
+
+Activate ESP-IDF v6.1.1 and check the [silicon revision](../../../docs/revisions.md). Run these commands in this directory.
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
-idf.py menuconfig
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-Run `help` in the monitor before writing registers. Confirm the device voltage,
-address, register map, and whether another product component already owns the
-bus. An incorrect `i2cset` can change peripheral state until reset or power-off.
+## Expected Result
+
+At `i2c-tools>`, enter `i2cdetect` to list responding addresses or `help` for command syntax.
+
+## Troubleshooting
+
+The initial bus uses port 0 with internal pull-ups disabled. Check the device register map before using `i2cset`.

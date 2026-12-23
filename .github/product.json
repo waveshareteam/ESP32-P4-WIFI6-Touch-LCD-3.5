@@ -25,6 +25,24 @@
         "examples/esp-idf/config/**",
         "examples/esp-idf/common/**"
       ]
+    },
+    "markdown_audit": {
+      "classification_rules": [
+        {
+          "category": "embedded_upstream",
+          "patterns": [
+            "examples/esp-idf/10_mp4_player/components/esp_extractor/README.md",
+            "examples/esp-idf/11_esp_brookesia_phone/components/esp_extractor/README.md"
+          ]
+        },
+        {
+          "category": "first_party_customer",
+          "patterns": [
+            "examples/factory/components/XiaozhiApp/PREVIEW_AND_BOOT.md",
+            "examples/factory/components/XiaozhiApp/PREVIEW_AND_BOOT_ZH.md"
+          ]
+        }
+      ]
     }
   }
 }

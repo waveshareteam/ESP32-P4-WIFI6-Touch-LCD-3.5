@@ -1,23 +1,30 @@
-# LVGL 9 benchmark
+# 08_lvgl_demo_v9
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-This example starts the product display/touch BSP through the LVGL adapter,
-turns on the backlight, and runs `lv_demo_benchmark()` by default. The project
-pins `lvgl/lvgl` to the 9.4 series; the music and widgets demo calls remain
-available in source but are not the default entry point.
+## What It Does
 
-Defaults target ESP32-P4 with 16 MB flash, 200 MHz PSRAM, the FreeRTOS LVGL OS
-layer, a 15 ms refresh period, and two LVGL draw units.
+Runs the LVGL 9 benchmark on the ST7796 touchscreen.
 
-```text
+## Hardware Required
+
+ESP32-P4-WIFI6-Touch-LCD-3.5 development board and USB data cable.
+
+## How to Run
+
+Activate ESP-IDF v6.1.1 and check the [silicon revision](../../../docs/revisions.md). Run these commands in this directory.
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
-idf.py menuconfig
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-The benchmark intentionally exercises rendering. Measure frame rate, touch
-coordinates, color order, memory use, and temperature on the physical board;
-compile success alone cannot establish display performance. See the
-[component policy](../../../docs/components.md) before changing the BSP or LVGL
-integration profile.
+## Expected Result
+
+The display cycles through animated benchmark scenes.
+
+## Troubleshooting
+
+The default entry point is `lv_demo_benchmark()`. The widgets and music calls are commented out.

@@ -1,51 +1,30 @@
-# Camera video on the product LCD
+# 09_video_lcd_display
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-| Supported target | Board |
-| --- | --- |
-| ESP32-P4 | Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5 |
+## What It Does
 
-This example captures frames from the board's MIPI-CSI camera through the
-`esp_video` V4L2 device, crops and scales them with the ESP32-P4 PPA, and draws
-RGB565 stripes on the built-in 320 × 480 LCD. It does not target the
-ESP32-P4-Function-EV-Board or an external 7-inch display.
+Captures OV5647 frames, crops and scales them with the PPA, then streams RGB565 strips over SPI.
 
-## Requirements
+## Hardware Required
 
-- ESP-IDF 5.4 or later. Repository CI currently checks v5.5.5 and v6.0.2.
-- ESP32-P4-WIFI6-Touch-LCD-3.5 with its OV5647 MIPI-CSI camera connected.
-- A USB cable connected to the board's USB-UART port for programming and logs.
+ESP32-P4-WIFI6-Touch-LCD-3.5 development board and USB data cable. Connect the OV5647 camera.
 
-The default configuration selects OV5647 RAW10 at 1280 × 960 and 45 fps. Camera
-availability, frame rate, and image quality still depend on the connected module
-and must be verified on hardware.
+## How to Run
 
-## Data path and memory
+Activate ESP-IDF v6.1.1 and check the [silicon revision](../../../docs/revisions.md). Run these commands in this directory.
 
-The application allocates two camera USERPTR buffers and two LCD frame buffers
-in PSRAM. A DMA-capable internal-memory stripe is used for the PPA-to-LCD copy.
-The frame callback center-crops the camera aspect ratio to 320 × 480, applies a
-horizontal mirror, scales into RGB565, swaps bytes for the display path, and
-submits the result to the BSP display adapter.
-
-The V4L2 helper accepts two or three frame buffers. Stream startup now fails
-cleanly if `VIDIOC_STREAMON`, task creation, the buffer index, or the registered
-frame callback is invalid.
-
-## Configure, flash, and monitor
-
-From this example directory:
-
-```text
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
-idf.py menuconfig
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-Use the camera-sensor configuration menu only when changing the connected
-sensor or its format. Do not apply SC2336 or Function-EV wiring instructions to
-this product. Press `Ctrl-]` to leave the serial monitor.
+## Expected Result
 
-See the repository [CI policy](../../../docs/ci.md) for the versions compiled by
-Actions and the difference between compile evidence and board-level validation.
+A mirrored live preview fills the 320 × 480 screen.
+
+## Troubleshooting
+
+If the sensor fails to initialize, check the OV5647 connection and the selected camera format.

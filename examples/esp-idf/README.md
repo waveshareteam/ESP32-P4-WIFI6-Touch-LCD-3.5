@@ -1,36 +1,28 @@
 # ESP-IDF examples
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-Each direct child directory with a root `CMakeLists.txt` is an independent
-first-party ESP-IDF project targeting `esp32p4`. Open and build one project at a
-time; do not treat this directory itself as an ESP-IDF application.
+Activate ESP-IDF v6.1.1 and enter one project directory below. All projects use the `esp32p4` target and `waveshare/waveshare_boards` 0.3.9. The default profile targets rev3.x silicon. For a rev1.x device, follow the [revision guide](../../docs/revisions.md).
 
-| Example | Purpose |
-| --- | --- |
-| [01_HowToCreateProject](01_HowToCreateProject/) | Minimal project structure |
-| [02_HelloWorld](02_HelloWorld/) | Basic startup and system information |
-| [03_i2c_tools](03_i2c_tools/) | I2C command tools and discovery |
-| [04_wifistation](04_wifistation/) | Hosted Wi-Fi through the ESP32-C6 |
-| [05_sdmmc](05_sdmmc/) | MicroSD access |
-| [06_I2SCodec](06_I2SCodec/) | ES8311 recording and playback |
-| [07_Displaycolorbar](07_Displaycolorbar/) | LCD bring-up and color bars |
-| [08_lvgl_demo_v9](08_lvgl_demo_v9/) | LVGL 9 display/touch demo |
-| [09_video_lcd_display](09_video_lcd_display/) | OV5647 camera on the LCD |
-| [10_mp4_player](10_mp4_player/) | SD-card media playback |
-| [11_esp_brookesia_phone](11_esp_brookesia_phone/) | Phone-style local UI |
-| [12_esp32-p4-eye](12_esp32-p4-eye/) | Camera, album, USB, and vision demo |
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
+idf.py set-target esp32p4 build
+```
 
-The repository classifier selects only affected projects for local source
-changes and all projects for shared or CI changes. See the
-[CI policy](../../docs/ci.md) and [component policy](../../docs/components.md).
+Each project initializes only the peripherals it needs. The Wi-Fi station uses the onboard C6 over SDIO. The audio example generates only the ES8311 devices and their buses. Keep the sibling `common` and `config` directories and repeat board selection after changing the board pack.
 
-The standard CI matrix is 12 projects × ESP-IDF v5.5.5/v6.0.2 = 24 builds,
-all using the `rev3_x` (rev3.x) profile; it is not a doubled per-revision
-matrix. The maintained product source `12_esp32-p4-eye` has separate
-`rev1_3` and `rev3_x` product jobs/artifacts on IDF v6.0.2. Profiles have
-independent sdkconfigs/build directories and incompatible binaries. Fresh local
-configurations also default to `rev3_x`; select `rev1_3` explicitly only for
-confirmed rev1.x silicon. There are
-no Arduino examples or Arduino CI builds; the default future Arduino policy is
-`ChipVariant=postv3`. Compile success is not HIL or peripheral validation.
+## Projects
+
+- [01_HowToCreateProject](01_HowToCreateProject/)
+- [02_HelloWorld](02_HelloWorld/)
+- [03_i2c_tools](03_i2c_tools/)
+- [04_wifistation](04_wifistation/)
+- [05_sdmmc](05_sdmmc/)
+- [06_I2SCodec](06_I2SCodec/)
+- [07_Displaycolorbar](07_Displaycolorbar/)
+- [08_lvgl_demo_v9](08_lvgl_demo_v9/)
+- [09_video_lcd_display](09_video_lcd_display/)
+- [10_mp4_player](10_mp4_player/)
+- [11_esp_brookesia_phone](11_esp_brookesia_phone/)
+- [12_esp32-p4-eye](12_esp32-p4-eye/)
