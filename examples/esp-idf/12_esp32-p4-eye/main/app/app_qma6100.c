@@ -60,7 +60,7 @@
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "bsp/esp-bsp.h"
+#include "lcd35_gui.h"
 #include "app_qma6100.h"
 #include "ui_extra.h"
 
@@ -110,7 +110,7 @@ static bool data_available = false;
 
 // Rotation callback management
 static rotation_callback_entry_t rotation_callbacks[MAX_ROTATION_CALLBACKS] = {0};
-static lv_disp_rot_t current_display_rotation = LV_DISP_ROT_NONE;
+static lv_display_rotation_t current_display_rotation = LV_DISPLAY_ROTATION_0;
 
 /* ============================= Private Helper Functions ============================= */
 
@@ -133,7 +133,7 @@ static float calculate_gravity_magnitude(const qma6100p_acce_value_t *acce_data)
  * @param new_rotation New LVGL display rotation
  * @param qma_rotation QMA6100 rotation that triggered the change
  */
-static void call_rotation_callbacks(lv_disp_rot_t new_rotation, qma6100_rotation_t qma_rotation)
+static void call_rotation_callbacks(lv_display_rotation_t new_rotation, qma6100_rotation_t qma_rotation)
 {
     for (int i = 0; i < MAX_ROTATION_CALLBACKS; i++) {
         if (rotation_callbacks[i].in_use && rotation_callbacks[i].callback != NULL) {
@@ -200,7 +200,7 @@ static void qma6100_monitoring_task(void *pvParameters)
 static void qma6100_display_rotation_task(void *pvParameters)
 {
     ESP_LOGI(TAG, "Display rotation task started with simplified single-axis detection");
-    lv_disp_rot_t current_rotation = LV_DISP_ROT_NONE;
+    lv_display_rotation_t current_rotation = LV_DISPLAY_ROTATION_0;
 
     // Stability filtering variables
     qma6100_rotation_t last_detected_rotation = QMA6100_ROTATION_UNKNOWN;
@@ -242,22 +242,22 @@ static void qma6100_display_rotation_task(void *pvParameters)
             if (stability_counter >= SIMPLE_STABILITY_THRESHOLD) {
                 stable_rotation = rotation_result.rotation;
 
-                lv_disp_rot_t new_rotation = LV_DISP_ROT_NONE;
+                lv_display_rotation_t new_rotation = LV_DISPLAY_ROTATION_0;
 
                 // Convert QMA6100 rotation to LVGL rotation
                 // Only handle the three supported orientations: 0°, 90°, 270°
                 switch (stable_rotation) {
                 case QMA6100_ROTATION_0_DEGREE:
-                    new_rotation = LV_DISP_ROT_180;
+                    new_rotation = LV_DISPLAY_ROTATION_180;
                     break;
                 case QMA6100_ROTATION_90_DEGREE:
-                    new_rotation = LV_DISP_ROT_270;  // QMA6100 90° maps to LVGL 270°
+                    new_rotation = LV_DISPLAY_ROTATION_270;  // QMA6100 90° maps to LVGL 270°
                     break;
                 case QMA6100_ROTATION_270_DEGREE:
-                    new_rotation = LV_DISP_ROT_90;   // QMA6100 270° maps to LVGL 90°
+                    new_rotation = LV_DISPLAY_ROTATION_90;   // QMA6100 270° maps to LVGL 90°
                     break;
                 case QMA6100_ROTATION_180_DEGREE:
-                    new_rotation = LV_DISP_ROT_NONE;  // QMA6100 180° maps to LVGL 180°
+                    new_rotation = LV_DISPLAY_ROTATION_0;  // QMA6100 180° maps to LVGL 180°
                     break;
                 default:
                     // Skip unsupported rotations (180° not detected in simple mode)
@@ -268,16 +268,16 @@ static void qma6100_display_rotation_task(void *pvParameters)
                 // Only apply rotation if it changed and is stable
                 if (new_rotation != current_rotation) {
                     ESP_LOGI(TAG, "Applying display rotation: %s -> %s (stable for %d detections)",
-                             current_rotation == LV_DISP_ROT_NONE ? "0°" :
-                             current_rotation == LV_DISP_ROT_90 ? "90°" :
-                             current_rotation == LV_DISP_ROT_180 ? "180°" : "270°",
+                             current_rotation == LV_DISPLAY_ROTATION_0 ? "0°" :
+                             current_rotation == LV_DISPLAY_ROTATION_90 ? "90°" :
+                             current_rotation == LV_DISPLAY_ROTATION_180 ? "180°" : "270°",
                              app_qma6100_rotation_to_string(stable_rotation),
                              stability_counter);
 
                     // Apply display rotation with thread safety
-                    bsp_display_lock(0);
-                    bsp_display_rotate(NULL, new_rotation);
-                    bsp_display_unlock();
+                    esp_lv_adapter_lock(0);
+                    lv_display_set_rotation(lv_display_get_default(), new_rotation);
+                    esp_lv_adapter_unlock();
 
                     current_rotation = new_rotation;
                     current_display_rotation = new_rotation;  // Update global state
@@ -861,7 +861,7 @@ bool app_qma6100_is_display_rotation_active(void)
     return display_rotation_active;
 }
 
-esp_err_t app_qma6100_get_current_display_rotation(lv_disp_rot_t *rotation)
+esp_err_t app_qma6100_get_current_display_rotation(lv_display_rotation_t *rotation)
 {
     if (rotation == NULL) {
         ESP_LOGE(TAG, "Invalid rotation pointer");
@@ -942,7 +942,7 @@ esp_err_t app_qma6100_unregister_rotation_callback(app_qma6100_rotation_callback
  * - Device flatness validation via Z-axis
  * - Gravity magnitude validation (0.8g - 1.2g)
  * - Stability filtering to prevent rotation flickering
- * - Thread-safe display rotation with BSP locking
+ * - Thread-safe display rotation with LVGL adapter locking
  *
  * INTEGRATION:
  * - Automatic initialization with display rotation enabled

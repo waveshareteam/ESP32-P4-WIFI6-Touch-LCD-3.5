@@ -4,12 +4,12 @@
 // Project name: esp32_p4_eye_factory
 
 #include "../ui.h"
-#include "bsp/display.h"
+#include "lcd35_gui.h"
 
 #define UI_BASE_SIZE 240
 
-#define UI_SCALE_X(val) ((int32_t)((int32_t)(val) * (int32_t)BSP_LCD_H_RES / UI_BASE_SIZE))
-#define UI_SCALE_Y(val) ((int32_t)((int32_t)(val) * (int32_t)BSP_LCD_V_RES / UI_BASE_SIZE))
+#define UI_SCALE_X(val) ((int32_t)((int32_t)(val) * (int32_t)LCD35_WIDTH / UI_BASE_SIZE))
+#define UI_SCALE_Y(val) ((int32_t)((int32_t)(val) * (int32_t)LCD35_HEIGHT / UI_BASE_SIZE))
 
 static void ui_rotate_obj_90(lv_obj_t *obj)
 {
@@ -44,8 +44,8 @@ void ui_ScreenCamera_screen_init(void)
     lv_obj_remove_flag(ui_ScreenCamera, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     ui_PanelCanvas = lv_canvas_create(ui_ScreenCamera);
-    lv_obj_set_width(ui_PanelCanvas, BSP_LCD_H_RES);
-    lv_obj_set_height(ui_PanelCanvas, BSP_LCD_V_RES);
+    lv_obj_set_width(ui_PanelCanvas, LCD35_WIDTH);
+    lv_obj_set_height(ui_PanelCanvas, LCD35_HEIGHT);
     lv_obj_set_align(ui_PanelCanvas, LV_ALIGN_CENTER);
     lv_obj_remove_flag(ui_PanelCanvas, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
     lv_obj_set_style_border_color(ui_PanelCanvas, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -401,7 +401,7 @@ void ui_ScreenCamera_screen_init(void)
     lv_obj_remove_flag(ui_ImagePanelCanvasMaskCameraInterval, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     lv_obj_t * ui_ContCanvasIntervalHints = lv_obj_create(ui_PanelCanvas);
-    lv_obj_set_width(ui_ContCanvasIntervalHints, BSP_LCD_H_RES);
+    lv_obj_set_width(ui_ContCanvasIntervalHints, LCD35_WIDTH);
     lv_obj_set_height(ui_ContCanvasIntervalHints, UI_SCALE_Y(28));
     lv_obj_set_align(ui_ContCanvasIntervalHints, LV_ALIGN_BOTTOM_MID);
     lv_obj_set_x(ui_ContCanvasIntervalHints, 0);

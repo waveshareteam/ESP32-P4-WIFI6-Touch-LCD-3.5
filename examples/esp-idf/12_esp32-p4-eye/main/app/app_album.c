@@ -7,7 +7,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_heap_caps.h"
-#include "bsp/esp-bsp.h"
+#include "lcd35_gui.h"
 #include "lvgl.h"
 #include "driver/jpeg_decode.h"
 #include "driver/ppa.h"
@@ -257,7 +257,7 @@ static float app_album_get_sd_free_space(void)
     DWORD sector_size;    
     
     // get file system information
-    if (f_getfree(BSP_SD_MOUNT_POINT, &free_clusters, &fs) != FR_OK) {
+    if (f_getfree(LCD35_SD_PATH, &free_clusters, &fs) != FR_OK) {
         ESP_LOGE(TAG, "Failed to get SD card free space");
         return -1.0f;
     }
@@ -285,7 +285,7 @@ static float app_album_get_sd_total_space(void)
     DWORD sector_size;    
     
     // get file system information
-    if (f_getfree(BSP_SD_MOUNT_POINT, &free_clusters, &fs) != FR_OK) {
+    if (f_getfree(LCD35_SD_PATH, &free_clusters, &fs) != FR_OK) {
         ESP_LOGE(TAG, "Failed to get SD card information");
         return -1.0f;
     }
@@ -357,7 +357,7 @@ bool app_album_can_store_new_image(void)
         DWORD free_clusters;
         FATFS **fsptr = &fs;
         
-        f_getfree(BSP_SD_MOUNT_POINT, &free_clusters, fsptr);
+        f_getfree(LCD35_SD_PATH, &free_clusters, fsptr);
         
         uint32_t sector_size = (*fsptr)->ssize;
         uint32_t cluster_size = (*fsptr)->csize;
@@ -417,7 +417,7 @@ bool app_video_stream_can_store_new_mp4(float estimated_size_mb)
     
     // Get video folder path
     char dir_path[64];
-    snprintf(dir_path, sizeof(dir_path), "%s/esp32_p4_mp4_save", BSP_SD_MOUNT_POINT);
+    snprintf(dir_path, sizeof(dir_path), "%s/esp32_p4_mp4_save", LCD35_SD_PATH);
     
     // Check video file count
     DIR *dir = opendir(dir_path);
@@ -477,9 +477,9 @@ bool app_video_stream_can_store_new_mp4(float estimated_size_mb)
 
 // Scan images from SD card
 static esp_err_t app_album_scan_images(void) {
-    DIR *dir = opendir(BSP_SD_MOUNT_POINT"/"PIC_FOLDER_NAME);
+    DIR *dir = opendir(LCD35_SD_PATH"/"PIC_FOLDER_NAME);
     if (!dir) {
-        ESP_LOGE(TAG, "Failed to open directory %s/%s", BSP_SD_MOUNT_POINT, PIC_FOLDER_NAME);
+        ESP_LOGE(TAG, "Failed to open directory %s/%s", LCD35_SD_PATH, PIC_FOLDER_NAME);
         return ESP_FAIL;
     }
 
@@ -540,7 +540,7 @@ static esp_err_t app_album_scan_images(void) {
             }
             
             snprintf(filenames_temp[count], MAX_PATH_LEN, 
-                    "%s/%s/%s", BSP_SD_MOUNT_POINT, PIC_FOLDER_NAME, entry->d_name);
+                    "%s/%s/%s", LCD35_SD_PATH, PIC_FOLDER_NAME, entry->d_name);
             count++;
         }
     }
@@ -548,7 +548,7 @@ static esp_err_t app_album_scan_images(void) {
     closedir(dir);
     
     if (count == 0) {
-        ESP_LOGW(TAG, "No images found in %s/%s", BSP_SD_MOUNT_POINT, PIC_FOLDER_NAME);
+        ESP_LOGW(TAG, "No images found in %s/%s", LCD35_SD_PATH, PIC_FOLDER_NAME);
         free(filenames_temp);
         return ESP_FAIL;
     }
@@ -562,7 +562,7 @@ static esp_err_t app_album_scan_images(void) {
     album_ctx.current_index = 0;
     
     ESP_LOGI(TAG, "Found %d images in %s/%s (sorted by filename in descending order)", 
-             count, BSP_SD_MOUNT_POINT, PIC_FOLDER_NAME);
+             count, LCD35_SD_PATH, PIC_FOLDER_NAME);
     
     return ESP_OK;
 }
@@ -781,7 +781,7 @@ static esp_err_t app_album_display_current_image(void) {
         app_coco_od_detect(album_ctx.canvas_buffer, album_ctx.canvas_width, album_ctx.canvas_height);
         swap_rgb565_bytes(album_ctx.canvas_buffer, album_ctx.canvas_width * album_ctx.canvas_height);
     }
-    bsp_display_lock(0);
+    esp_lv_adapter_lock(0);
     lv_canvas_set_buffer(album_ctx.canvas, album_ctx.canvas_buffer, 
                          album_ctx.canvas_width, album_ctx.canvas_height, 
                          LV_COLOR_FORMAT_RGB565);
@@ -798,7 +798,7 @@ static esp_err_t app_album_display_current_image(void) {
 
     // Force refresh
     lv_obj_invalidate(album_ctx.canvas);
-    bsp_display_unlock();
+    esp_lv_adapter_unlock();
     
     return ESP_OK;
 }
@@ -855,7 +855,7 @@ static void app_album_show_no_data_message(void) {
         buf[i] = 0xFFFF; 
     }
     
-    bsp_display_lock(0);
+    esp_lv_adapter_lock(0);
     
     // Set canvas buffer
     lv_canvas_set_buffer(album_ctx.canvas, album_ctx.canvas_buffer, 
@@ -869,7 +869,7 @@ static void app_album_show_no_data_message(void) {
     // Force refresh
     lv_obj_invalidate(album_ctx.canvas);
     
-    bsp_display_unlock();
+    esp_lv_adapter_unlock();
     
     ESP_LOGI(TAG, "Displayed 'No data found' message");
 }
@@ -911,12 +911,12 @@ esp_err_t app_album_delete_current_image(void) {
         // Clear canvas
         if (album_ctx.canvas_buffer) {
             memset(album_ctx.canvas_buffer, 0, album_ctx.canvas_width * album_ctx.canvas_height * 2);
-            bsp_display_lock(0);
+            esp_lv_adapter_lock(0);
             lv_canvas_set_buffer(album_ctx.canvas, album_ctx.canvas_buffer, 
                                 album_ctx.canvas_width, album_ctx.canvas_height, 
                                 LV_COLOR_FORMAT_RGB565);
             lv_obj_invalidate(album_ctx.canvas);
-            bsp_display_unlock();
+            esp_lv_adapter_unlock();
         }
         
         // Show "No data found" message
@@ -989,8 +989,8 @@ esp_err_t app_album_init(lv_obj_t *parent) {
         album_ctx.canvas_width = disp_w;
         album_ctx.canvas_height = disp_h;
         if (album_ctx.canvas_width <= 0 || album_ctx.canvas_height <= 0) {
-            album_ctx.canvas_width = BSP_LCD_H_RES;
-            album_ctx.canvas_height = BSP_LCD_V_RES;
+            album_ctx.canvas_width = LCD35_WIDTH;
+            album_ctx.canvas_height = LCD35_HEIGHT;
         }
     }
     
@@ -1027,11 +1027,11 @@ esp_err_t app_album_init(lv_obj_t *parent) {
     ESP_ERROR_CHECK(jpeg_new_decoder_engine(&decode_eng_cfg, &album_ctx.jpeg_handle));
     
     // Set initial canvas buffer (black screen)
-    bsp_display_lock(0);
+    esp_lv_adapter_lock(0);
     lv_canvas_set_buffer(album_ctx.canvas, album_ctx.canvas_buffer, 
                          album_ctx.canvas_width, album_ctx.canvas_height, 
                          LV_COLOR_FORMAT_RGB565);
-    bsp_display_unlock();
+    esp_lv_adapter_unlock();
     
     // Scan images from SD card
     esp_err_t ret = app_album_scan_images();

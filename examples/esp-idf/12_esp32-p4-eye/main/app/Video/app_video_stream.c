@@ -19,7 +19,7 @@
 #include "esp_private/esp_cache_private.h"
 #include "driver/ppa.h"
 #include "driver/jpeg_encode.h"
-#include "bsp/esp-bsp.h"
+#include "lcd35_gui.h"
 #include "ui_extra.h"
 #include "app_video.h"
 #include "app_storage.h"
@@ -433,7 +433,7 @@ esp_err_t app_video_stream_init(i2c_master_bus_handle_t i2c_handle)
     // Allocate canvas buffers
     for (int i = 0; i < EXAMPLE_CAM_BUF_NUM; i++) {
         camera_buffer.canvas_buf[i] = heap_caps_aligned_calloc(data_cache_line_size, 1, 
-                                                             BSP_LCD_H_RES * BSP_LCD_V_RES * 2, 
+                                                             LCD35_WIDTH * LCD35_HEIGHT * 2,
                                                              MALLOC_CAP_SPIRAM);
         if (camera_buffer.canvas_buf[i] == NULL) {
             ESP_LOGE(TAG, "Failed to allocate canvas buffer %d", i);
@@ -442,7 +442,7 @@ esp_err_t app_video_stream_init(i2c_master_bus_handle_t i2c_handle)
         }
         
         camera_buffer.display_copy[i] = heap_caps_aligned_calloc(data_cache_line_size, 1,
-                                                                      BSP_LCD_H_RES * BSP_LCD_V_RES * 2,
+                                                                      LCD35_WIDTH * LCD35_HEIGHT * 2,
                                                                       MALLOC_CAP_SPIRAM);
         if (camera_buffer.display_copy[i] == NULL) {
             ESP_LOGE(TAG, "Failed to allocate display copy %d", i);
@@ -654,7 +654,7 @@ static void camera_video_frame_operation(uint8_t *camera_buf, uint8_t camera_buf
         camera_buf, camera_buf_hes, camera_buf_ves,
         scale_level, rotation_angle,
         process_out_buf,
-        ALIGN_UP(BSP_LCD_H_RES * BSP_LCD_V_RES * 2, data_cache_line_size),
+        ALIGN_UP(LCD35_WIDTH * LCD35_HEIGHT * 2, data_cache_line_size),
         process_byte_swap
     );
     if (ret != ESP_OK) {
@@ -670,8 +670,8 @@ static void camera_video_frame_operation(uint8_t *camera_buf, uint8_t camera_buf
 
         ret = app_ai_detection_process_frame(
             process_out_buf,
-            BSP_LCD_H_RES,
-            BSP_LCD_V_RES,
+            LCD35_WIDTH,
+            LCD35_HEIGHT,
             ui_extra_get_ai_detect_mode()
         );
         if (ret != ESP_OK) {
@@ -682,16 +682,16 @@ static void camera_video_frame_operation(uint8_t *camera_buf, uint8_t camera_buf
 
     // The LVGL SPI adapter swaps native RGB565 on flush. Keep a separate
     // display copy while the next frame is processed.
-    memcpy(display_buf, process_out_buf, BSP_LCD_H_RES * BSP_LCD_V_RES * 2);
+    memcpy(display_buf, process_out_buf, LCD35_WIDTH * LCD35_HEIGHT * 2);
 
     // Update display (no rotation needed as it's handled in image processing)
     while (true) {
-        if (!bsp_display_lock(0)) {
+        if (esp_lv_adapter_lock(0) != ESP_OK) {
             break;
         }
-        lv_canvas_set_buffer(ui_PanelCanvas, display_buf, BSP_LCD_H_RES, BSP_LCD_V_RES, LV_COLOR_FORMAT_RGB565);
+        lv_canvas_set_buffer(ui_PanelCanvas, display_buf, LCD35_WIDTH, LCD35_HEIGHT, LV_COLOR_FORMAT_RGB565);
         lv_obj_invalidate(ui_PanelCanvas);
-        bsp_display_unlock();
+        esp_lv_adapter_unlock();
         break;
     }
 

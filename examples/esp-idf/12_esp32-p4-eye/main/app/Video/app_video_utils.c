@@ -7,7 +7,7 @@
 #include "esp_private/esp_cache_private.h"
 #include "driver/ppa.h"
 #include "driver/jpeg_encode.h"
-#include "bsp/esp-bsp.h"
+#include "lcd35_gui.h"
 
 #include "app_video_utils.h"
 
@@ -292,7 +292,7 @@ esp_err_t app_image_process_video_frame(
     return app_image_process_scale_crop(
         in_buf, in_width, in_height,
         res_width, res_height,
-        out_buf, BSP_LCD_H_RES, BSP_LCD_V_RES, out_buf_size,
+        out_buf, LCD35_WIDTH, LCD35_HEIGHT, out_buf_size,
         rotation_angle
     );
 }
@@ -316,7 +316,7 @@ esp_err_t app_image_process_video_frame_ex(
     return app_image_process_scale_crop_ex(
         in_buf, in_width, in_height,
         res_width, res_height,
-        out_buf, BSP_LCD_H_RES, BSP_LCD_V_RES, out_buf_size,
+        out_buf, LCD35_WIDTH, LCD35_HEIGHT, out_buf_size,
         rotation_angle,
         byte_swap
     );

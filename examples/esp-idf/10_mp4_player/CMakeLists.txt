@@ -5,6 +5,7 @@
 cmake_minimum_required(VERSION 3.5)
 include("${CMAKE_CURRENT_LIST_DIR}/../config/revision_profiles.cmake")
 waveshare_configure_revision_profile("${CMAKE_CURRENT_LIST_DIR}")
+list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/../common/lcd35")
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 add_compile_options("-Wno-attributes")
 project(mipi_dsi_avoid_tearing)

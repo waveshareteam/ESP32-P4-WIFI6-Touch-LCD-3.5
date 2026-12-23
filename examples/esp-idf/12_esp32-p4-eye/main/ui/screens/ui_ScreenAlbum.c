@@ -4,12 +4,12 @@
 // Project name: esp32_p4_eye_factory
 
 #include "../ui.h"
-#include "bsp/display.h"
+#include "lcd35_gui.h"
 
 #define UI_BASE_SIZE 240
 
-#define UI_SCALE_X(val) ((int32_t)((int32_t)(val) * (int32_t)BSP_LCD_H_RES / UI_BASE_SIZE))
-#define UI_SCALE_Y(val) ((int32_t)((int32_t)(val) * (int32_t)BSP_LCD_V_RES / UI_BASE_SIZE))
+#define UI_SCALE_X(val) ((int32_t)((int32_t)(val) * (int32_t)LCD35_WIDTH / UI_BASE_SIZE))
+#define UI_SCALE_Y(val) ((int32_t)((int32_t)(val) * (int32_t)LCD35_HEIGHT / UI_BASE_SIZE))
 
 void ui_ScreenAlbum_screen_init(void)
 {
@@ -17,8 +17,8 @@ void ui_ScreenAlbum_screen_init(void)
     lv_obj_remove_flag(ui_ScreenAlbum, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     ui_ImageScreenAlbum = lv_canvas_create(ui_ScreenAlbum);
-    lv_obj_set_width(ui_ImageScreenAlbum, BSP_LCD_H_RES);
-    lv_obj_set_height(ui_ImageScreenAlbum, BSP_LCD_V_RES);
+    lv_obj_set_width(ui_ImageScreenAlbum, LCD35_WIDTH);
+    lv_obj_set_height(ui_ImageScreenAlbum, LCD35_HEIGHT);
     lv_obj_set_align(ui_ImageScreenAlbum, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_ImageScreenAlbum, LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
     lv_obj_remove_flag(ui_ImageScreenAlbum, LV_OBJ_FLAG_SCROLLABLE);      /// Flags

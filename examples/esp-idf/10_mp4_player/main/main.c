@@ -5,21 +5,24 @@
  */
 #include <inttypes.h>
 #include <string.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_codec_dev.h"
 #include "esp_lcd_panel_io.h"
-#include "bsp/esp-bsp.h"
+#include "lcd35.h"
 #include "app_stream_adapter.h"
 #include "sdkconfig.h"
 #include "driver/jpeg_decode.h"
 
 static const char *TAG = "main";
 
-#define DISPLAY_BUFFER_SIZE (BSP_LCD_H_RES * BSP_LCD_V_RES * 2)
+#define DISPLAY_BUFFER_SIZE (LCD35_WIDTH * LCD35_HEIGHT * 2)
 #define DISPLAY_CHUNK_LINES            (10)
 #define APP_LCD_BUFFER_COUNT            2
-#define MP4_FILENAME         CONFIG_BSP_SD_MOUNT_POINT "/" CONFIG_MP4_FILENAME
+#define MP4_FILENAME         LCD35_SD_PATH "/" CONFIG_MP4_FILENAME
 
 static esp_lcd_panel_handle_t lcd_panel;
 static esp_lcd_panel_io_handle_t lcd_io;
@@ -113,7 +116,7 @@ void app_main()
         return;
     }
 
-    ret = bsp_sdcard_mount();
+    ret = lcd35_mount();
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to mount SD card");
         return;
@@ -135,7 +138,7 @@ void app_main()
 
 static esp_err_t init_display_and_backlight(void)
 {
-    esp_err_t ret = bsp_display_new(NULL, &lcd_panel, &lcd_io);
+    esp_err_t ret = lcd35_panel_init(&lcd_panel, &lcd_io);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to initialize display: %s", esp_err_to_name(ret));
         return ret;
@@ -151,13 +154,13 @@ static esp_err_t init_display_and_backlight(void)
         }
     }
 
-    ret = bsp_display_brightness_init();
+    ret = lcd35_backlight_init();
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to initialize backlight: %s", esp_err_to_name(ret));
         return ret;
     }
 
-    bsp_display_backlight_on();
+    lcd35_backlight(true);
     return ESP_OK;
 }
 
@@ -187,7 +190,7 @@ static esp_err_t allocate_decode_buffers(uint32_t *decode_buffer_size)
 static void init_audio_codec(void)
 {
     ESP_LOGI(TAG, "Initializing audio codec...");
-    g_audio_dev = bsp_audio_codec_speaker_init();
+    g_audio_dev = lcd35_speaker();
     if (g_audio_dev == NULL) {
         ESP_LOGW(TAG, "Failed to initialize audio codec, continuing without audio");
         return;

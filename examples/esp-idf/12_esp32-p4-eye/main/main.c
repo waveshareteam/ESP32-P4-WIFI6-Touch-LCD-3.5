@@ -3,8 +3,7 @@
 #include "esp_memory_utils.h"
 #include "nvs_flash.h"
 #include "nvs.h"
-#include "bsp/esp-bsp.h"
-#include "bsp_board_extra.h"
+#include "lcd35_gui.h"
 #include "ui_extra.h"
 #include "app_control.h"
 #include "app_video_stream.h"
@@ -24,14 +23,9 @@ void app_main(void)
     }
     ESP_ERROR_CHECK(ret);
 
-    // Initialize the flashlight
-    ESP_LOGI(TAG, "Initialize the flashlight");
-    ESP_ERROR_CHECK(bsp_extra_flashlight_init());
-
     // Initialize the I2C first
     ESP_LOGI(TAG, "Initialize the I2C");
-    ESP_ERROR_CHECK(bsp_i2c_init());
-    i2c_master_bus_handle_t i2c_handle = bsp_i2c_get_handle();
+    i2c_master_bus_handle_t i2c_handle = lcd35_i2c();
     ESP_ERROR_CHECK(i2c_handle ? ESP_OK : ESP_ERR_INVALID_STATE);
 
     // Initialize the AI detect
@@ -40,18 +34,18 @@ void app_main(void)
 
     // Initialize the display
     ESP_LOGI(TAG, "Initialize the display");
-    bsp_display_start();
+    lcd35_gui_start();
 
-    bsp_display_lock(0);
+    esp_lv_adapter_lock(0);
     ui_extra_init();
-    bsp_display_unlock();
+    esp_lv_adapter_unlock();
 
     // Initialize the storage
     ESP_LOGI(TAG, "Initialize the storage");  
     ESP_ERROR_CHECK(app_storage_init());
 
     // Turn on the display backlight
-    bsp_display_backlight_on();
+    lcd35_backlight(true);
 
     ESP_LOGI(TAG, "Initialize the application control module");
     ret = app_control_init();

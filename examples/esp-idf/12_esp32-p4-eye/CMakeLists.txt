@@ -6,7 +6,9 @@ cmake_minimum_required(VERSION 3.5)
 
 include("${CMAKE_CURRENT_LIST_DIR}/../config/revision_profiles.cmake")
 waveshare_configure_revision_profile("${CMAKE_CURRENT_LIST_DIR}")
-set(COMPONENTS main)
+set(COMPONENTS main gen_bmgr_codes)
+list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/../common/lcd35_gui")
+list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/../common/lcd35")
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(factory_demo VERSION 1.0.0)
 

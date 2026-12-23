@@ -10,9 +10,6 @@ dependencies:
     version: 1.0.0
     public: true
 
-  espressif/esp_board_manager:
-    version: ^0.7.5
-    public: true
 
   espressif/esp_lvgl_adapter:
     version: ^0.7.3~1
@@ -25,13 +22,13 @@ dependencies:
   espressif/button:
     version: ^4.2.3
 
-  # Co-processor firmware version query; main/idf_component.yml pins the exact release.
+  # IDF 6 host components must be paired with compatible C6 firmware.
   espressif/esp_hosted:
-    version: ^1.4.7
+    version: ">=2.12,<3.0"
     public: true
 
   espressif/esp_wifi_remote:
-    version: 0.14.5
+    version: ">=1.6,<2.0"
     public: true
 
 description: Board support layer on esp_board_manager for ESP32-P4-WIFI6-Touch-LCD-3.5

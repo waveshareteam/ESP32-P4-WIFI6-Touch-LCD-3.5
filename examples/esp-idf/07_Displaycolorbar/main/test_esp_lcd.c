@@ -13,8 +13,7 @@
 #include "esp_check.h"
 #include "esp_memory_utils.h"
 #include "esp_lcd_panel_ops.h"
-#include "bsp/esp-bsp.h"
-#include "bsp/display.h"
+#include "lcd35.h"
 
 static char *TAG = "jd9365_test";
 static esp_lcd_panel_handle_t panel_handle = NULL;
@@ -32,14 +31,14 @@ static void draw_color_bars(void)
         0xFFFF,
         0x0000,
     };
-    uint16_t line_buf[BSP_LCD_H_RES];
+    uint16_t line_buf[LCD35_WIDTH];
     int color_count = sizeof(colors) / sizeof(colors[0]);
-    int bar_width = BSP_LCD_H_RES / color_count;
+    int bar_width = LCD35_WIDTH / color_count;
 
     int y = 0;
-    while (y < BSP_LCD_V_RES) {
+    while (y < LCD35_HEIGHT) {
         int x = 0;
-        while (x < BSP_LCD_H_RES) {
+        while (x < LCD35_WIDTH) {
             int bar_index = x / bar_width;
             if (bar_index >= color_count) {
                 bar_index = color_count - 1;
@@ -47,7 +46,7 @@ static void draw_color_bars(void)
             line_buf[x] = colors[bar_index];
             x++;
         }
-        esp_lcd_panel_draw_bitmap(panel_handle, 0, y, BSP_LCD_H_RES, y + 1, line_buf);
+        esp_lcd_panel_draw_bitmap(panel_handle, 0, y, LCD35_WIDTH, y + 1, line_buf);
         y++;
     }
 }
@@ -68,10 +67,10 @@ void app_main(void)
     printf("\\___/___,'    /_/____/ \\___/____/\r\n");
     // unity_run_menu();
     ESP_LOGI(TAG, "Initialize LCD device");
-    esp_err_t ret = bsp_display_new(NULL, &panel_handle, &lcd_io);
+    esp_err_t ret = lcd35_panel_init(&panel_handle, &lcd_io);
     if (ret == ESP_OK) {
-        bsp_display_brightness_init();
-        bsp_display_backlight_on();
+        lcd35_backlight_init();
+        lcd35_backlight(true);
     } else {
         ESP_LOGE(TAG, "Failed to initialize display: %s", esp_err_to_name(ret));
         return;

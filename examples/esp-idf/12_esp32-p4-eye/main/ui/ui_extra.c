@@ -21,7 +21,7 @@
 #include "lvgl.h"
 
 #include "esp_err.h"
-#include "bsp/display.h"
+#include "lcd35_gui.h"
 
 #include "ui_extra.h"
 
@@ -53,8 +53,8 @@
 
 #define UI_BASE_SIZE 240
 
-#define UI_SCALE_X(val) ((int32_t)((int32_t)(val) * (int32_t)BSP_LCD_H_RES / UI_BASE_SIZE))
-#define UI_SCALE_Y(val) ((int32_t)((int32_t)(val) * (int32_t)BSP_LCD_V_RES / UI_BASE_SIZE))
+#define UI_SCALE_X(val) ((int32_t)((int32_t)(val) * (int32_t)LCD35_WIDTH / UI_BASE_SIZE))
+#define UI_SCALE_Y(val) ((int32_t)((int32_t)(val) * (int32_t)LCD35_HEIGHT / UI_BASE_SIZE))
 
 static const char * TAG = "ui_extra";
 
@@ -1378,7 +1378,7 @@ static void lv_scroll_create(void)
     // Create main container
     scroll_cont = lv_obj_create(ui_PanelCanvas);
     int32_t bar_h = UI_SCALE_Y(90);
-    lv_obj_set_size(scroll_cont, BSP_LCD_H_RES, bar_h);
+    lv_obj_set_size(scroll_cont, LCD35_WIDTH, bar_h);
     lv_obj_align(scroll_cont, LV_ALIGN_TOP_MID, 0, UI_SCALE_Y(10));
     
     // Set container properties

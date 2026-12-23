@@ -20,3 +20,6 @@ dependencies:
 
   espressif/esp_hosted:
     version: ">=2.12,<3.0"
+  waveshare/waveshare_boards:
+    version: "==0.3.9"
+    public: true
