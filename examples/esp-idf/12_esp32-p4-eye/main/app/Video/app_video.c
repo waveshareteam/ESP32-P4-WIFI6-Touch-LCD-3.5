@@ -15,7 +15,7 @@
 #include <sys/errno.h>
 
 #ifndef MAP_FAILED
-// ESP-IDF 5.5 newlib headers do not expose the POSIX mmap failure sentinel.
+// Provide the POSIX mmap failure sentinel when absent from the C library.
 #define MAP_FAILED ((void *)-1)
 #endif
 
