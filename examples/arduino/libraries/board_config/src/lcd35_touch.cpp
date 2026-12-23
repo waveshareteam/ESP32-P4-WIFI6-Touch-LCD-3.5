@@ -12,7 +12,6 @@ namespace {
 constexpr char kTag[] = "lcd35-touch";
 constexpr uint8_t kGt911PrimaryAddress = 0x5D;
 constexpr uint8_t kGt911BackupAddress = 0x14;
-constexpr uint8_t kFt5x06Address = 0x38;
 constexpr uint16_t kGt911ProductIdRegister = 0x8140;
 constexpr uint16_t kGt911StatusRegister = 0x814E;
 constexpr size_t kMaxTouchPoints = 5;

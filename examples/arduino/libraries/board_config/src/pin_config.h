@@ -1,8 +1,10 @@
 #pragma once
 
-#include <Arduino.h>
-#include <Arduino_GFX_Library.h>
+#include <stdint.h>
 
+// Arduino mapping of waveshare/waveshare_boards 0.3.9,
+// boards/esp32_p4_wifi6_touch_lcd_3_5. Keep the native SPI, Wire and
+// polling drivers. The Arduino camera and touch use port 0.
 namespace lcd35 {
 
 inline constexpr int kLcdMosi = 20;
@@ -32,8 +34,8 @@ inline constexpr int kI2sBitClock = 12;
 inline constexpr int kI2sMasterClock = 13;
 inline constexpr int kPowerAmplifier = 53;
 
-Arduino_GFX *display();
-bool display_begin(uint8_t brightness_percent = 100);
-void display_brightness(uint8_t brightness_percent);
+inline constexpr uint32_t kBacklightHz = 5000;
+inline constexpr uint8_t kBacklightBits = 10;
+inline constexpr uint8_t kFt5x06Address = 0x70 >> 1;  // Wire uses 7-bit addresses.
 
 }  // namespace lcd35

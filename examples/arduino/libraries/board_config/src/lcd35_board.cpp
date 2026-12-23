@@ -13,7 +13,7 @@ Arduino_HWSPI lcd_bus(
     false);
 
 // Rotation 4 mirrors the X axis without swapping the 320 x 480 geometry. This
-// matches the board BSP's ST7796 panel configuration.
+// matches the board definition's ST7796 panel configuration.
 Arduino_ST7796 lcd_panel(&lcd_bus, kLcdReset, 4, true, kLcdWidth, kLcdHeight);
 bool backlight_attached = false;
 
@@ -28,10 +28,10 @@ void display_brightness(uint8_t brightness_percent) {
     brightness_percent = 100;
   }
   if (!backlight_attached) {
-    backlight_attached = ledcAttach(kLcdBacklight, 5000, 10);
+    backlight_attached = ledcAttach(kLcdBacklight, kBacklightHz, kBacklightBits);
   }
   if (backlight_attached) {
-    const uint32_t duty = (1023U * brightness_percent) / 100U;
+    const uint32_t duty = (((1U << kBacklightBits) - 1) * brightness_percent) / 100U;
     ledcWrite(kLcdBacklight, duty);
   }
 }
