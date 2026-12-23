@@ -12,7 +12,9 @@ if(TARGET __idf_espressif__mcp-c-sdk AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
     )
 endif()
 
-if(TARGET __idf_espressif__esp-boost AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+# The bundled Brookesia UI uses Boost headers with the older varargs syntax.
+# Keep the diagnostic local to Boost on the ESP-IDF 6.1.1 GCC toolchain.
+if(TARGET __idf_espressif__esp-boost AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     target_compile_options(__idf_espressif__esp-boost PRIVATE
         $<$<COMPILE_LANGUAGE:CXX>:-Wno-error=deprecated-variadic-comma-omission>
     )
