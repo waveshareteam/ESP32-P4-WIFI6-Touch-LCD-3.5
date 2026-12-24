@@ -26,8 +26,8 @@ The date in each filename identifies the firmware release. Each BIN is a merged 
    ```
 
 2. Connect the board with a USB data cable and close any serial monitor using its port.
-3. Open a terminal in this `firmware/` directory. Replace `<PORT>` with the device's actual serial port, such as `COM5` on Windows or `/dev/ttyACM0` on Linux.
-4. Erase the entire Flash, then run only the write command matching your chip revision:
+3. Open a terminal in this `firmware/` directory. Replace `<PORT>` with the device's actual serial port.
+4. Erase the entire Flash, then run only the write command matching your product version:
 
    ```sh
    python -m esptool --chip esp32p4 --port <PORT> erase-flash
@@ -50,3 +50,5 @@ The date in each filename identifies the firmware release. Each BIN is a merged 
 If the tool cannot connect, put the board into download mode following the product's instructions, then retry.
 
 For command details, see the [official esptool documentation](https://docs.espressif.com/projects/esptool/en/latest/esp32p4/esptool/basic-commands.html).
+
+The factory source and build instructions are in [examples/factory](../examples/factory/).

@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdio.h>
 
-#include "bsp/esp-bsp.h"
+#include "lcd35_gui.h"
 #include "esp_log.h"
 #include "esp_private/esp_cache_private.h"
 
@@ -198,8 +198,8 @@ esp_err_t app_ai_detect_init(void)
     // Initialize esp_painter
     esp_painter_config_t painter_config = {
         .canvas = {
-            .width = BSP_LCD_H_RES,
-            .height = BSP_LCD_V_RES
+            .width = LCD35_WIDTH,
+            .height = LCD35_HEIGHT
         },
         .color_format = ESP_PAINTER_COLOR_FORMAT_RGB565,
         .default_font = &esp_painter_basic_font_20,
@@ -208,7 +208,7 @@ esp_err_t app_ai_detect_init(void)
     };
     ESP_ERROR_CHECK(esp_painter_init(&painter_config, &painter));
 
-    set_screen_dimensions(BSP_LCD_H_RES, BSP_LCD_V_RES);
+    set_screen_dimensions(LCD35_WIDTH, LCD35_HEIGHT);
 
     camera_pipeline_cfg_t feed_cfg = {
         .elem_num = 5,
@@ -245,7 +245,7 @@ esp_err_t app_ai_detection_init_buffers(size_t cache_line_size)
     esp_err_t ret = ESP_OK;
     
     // Calculate buffer size with alignment
-    ai_buffers.ai_buffer_size = ALIGN_UP(BSP_LCD_H_RES * BSP_LCD_V_RES * 2, cache_line_size);
+    ai_buffers.ai_buffer_size = ALIGN_UP(LCD35_WIDTH * LCD35_HEIGHT * 2, cache_line_size);
     
     // Allocate buffers for AI detection
     for (int i = 0; i < AI_BUFFER_COUNT; i++) {

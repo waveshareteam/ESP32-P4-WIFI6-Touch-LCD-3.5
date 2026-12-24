@@ -21,7 +21,7 @@
 #include "lvgl.h"
 
 #include "esp_err.h"
-#include "bsp/display.h"
+#include "lcd35_gui.h"
 
 #include "ui_extra.h"
 
@@ -53,8 +53,8 @@
 
 #define UI_BASE_SIZE 240
 
-#define UI_SCALE_X(val) ((lv_coord_t)((int32_t)(val) * (int32_t)BSP_LCD_H_RES / UI_BASE_SIZE))
-#define UI_SCALE_Y(val) ((lv_coord_t)((int32_t)(val) * (int32_t)BSP_LCD_V_RES / UI_BASE_SIZE))
+#define UI_SCALE_X(val) ((int32_t)((int32_t)(val) * (int32_t)LCD35_WIDTH / UI_BASE_SIZE))
+#define UI_SCALE_Y(val) ((int32_t)((int32_t)(val) * (int32_t)LCD35_HEIGHT / UI_BASE_SIZE))
 
 static const char * TAG = "ui_extra";
 
@@ -93,8 +93,8 @@ static lv_obj_t *album_vkey_root = NULL;
 static lv_obj_t *take_photos_popup = NULL;
 static lv_obj_t *take_photos_popup_label = NULL;
 static uint32_t take_photos_session_count = 0;
-static lv_coord_t btn_width = 0;
-static lv_coord_t btn_height = 0;
+static int32_t btn_width = 0;
+static int32_t btn_height = 0;
 
 // Timers
 static lv_timer_t *lv_popup_timer = NULL;
@@ -119,7 +119,7 @@ static lv_obj_t *camera_settings_items[5];
 static int current_camera_settings_item = 0;
 
 static lv_obj_t *camera_settings_slider_touch_area[4] = {0};
-static lv_coord_t camera_settings_slider_last_y[4] = {0};
+static int32_t camera_settings_slider_last_y[4] = {0};
 static bool camera_settings_slider_dragging[4] = {0};
 
 typedef struct {
@@ -161,10 +161,10 @@ static void ui_extra_vkey_rotate_ccw_90(lv_obj_t * img)
         return;
     }
 
-    lv_coord_t w = lv_obj_get_width(img);
-    lv_coord_t h = lv_obj_get_height(img);
-    lv_coord_t px = w > 0 ? w / 2 : 0;
-    lv_coord_t py = h > 0 ? h / 2 : 0;
+    int32_t w = lv_obj_get_width(img);
+    int32_t h = lv_obj_get_height(img);
+    int32_t px = w > 0 ? w / 2 : 0;
+    int32_t py = h > 0 ? h / 2 : 0;
 
     lv_obj_set_style_transform_pivot_x(img, px, 0);
     lv_obj_set_style_transform_pivot_y(img, py, 0);
@@ -203,8 +203,8 @@ static void ui_extra_album_vkey_apply_layout(void)
         lv_obj_set_flex_flow(album_vkey_cont, LV_FLEX_FLOW_ROW);
         lv_obj_set_flex_align(album_vkey_cont, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
         lv_obj_set_style_pad_column(album_vkey_cont, UI_SCALE_X(12), 0);
-        lv_obj_clear_flag(album_vkey_cont, LV_OBJ_FLAG_SCROLLABLE);
-        lv_obj_clear_flag(album_vkey_cont, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_remove_flag(album_vkey_cont, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_remove_flag(album_vkey_cont, LV_OBJ_FLAG_CLICKABLE);
     }
 
     if (!album_vkey_cont) {
@@ -299,8 +299,8 @@ static void ui_extra_album_delete_choice_clicked_cb(lv_event_t *e)
         return;
     }
 
-    lv_obj_clear_state(ui_ButtonPanelImageScreenAlbumDeleteYES, LV_STATE_FOCUSED);
-    lv_obj_clear_state(ui_ButtonPanelImageScreenAlbumDeleteNO, LV_STATE_FOCUSED);
+    lv_obj_remove_state(ui_ButtonPanelImageScreenAlbumDeleteYES, LV_STATE_FOCUSED);
+    lv_obj_remove_state(ui_ButtonPanelImageScreenAlbumDeleteNO, LV_STATE_FOCUSED);
 
     switch (choice) {
         case UI_EXTRA_ALBUM_DELETE_CHOICE_YES:
@@ -636,7 +636,7 @@ static void ui_extra_camera_settings_slider_touch_area_cb(lv_event_t *e)
         return;
     }
 
-    lv_indev_t *indev = lv_indev_get_act();
+    lv_indev_t *indev = lv_indev_active();
     if (!indev || lv_indev_get_type(indev) != LV_INDEV_TYPE_POINTER) {
         return;
     }
@@ -667,7 +667,7 @@ static void ui_extra_camera_settings_slider_touch_area_cb(lv_event_t *e)
             return;
         }
 
-        const lv_coord_t dy = p.y - camera_settings_slider_last_y[idx];
+        const int32_t dy = p.y - camera_settings_slider_last_y[idx];
         const int32_t step = (int32_t)(dy / 2);
         if (step == 0) {
             return;
@@ -679,7 +679,7 @@ static void ui_extra_camera_settings_slider_touch_area_cb(lv_event_t *e)
 
         if (next != cur) {
             lv_slider_set_value(slider, (int32_t)next, LV_ANIM_OFF);
-            lv_event_send(slider, LV_EVENT_VALUE_CHANGED, NULL);
+            lv_obj_send_event(slider, LV_EVENT_VALUE_CHANGED, NULL);
         }
 
         camera_settings_slider_last_y[idx] = p.y;
@@ -688,7 +688,7 @@ static void ui_extra_camera_settings_slider_touch_area_cb(lv_event_t *e)
 
     if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) {
         camera_settings_slider_dragging[idx] = false;
-        lv_event_send(slider, LV_EVENT_RELEASED, NULL);
+        lv_obj_send_event(slider, LV_EVENT_RELEASED, NULL);
         return;
     }
 }
@@ -715,7 +715,7 @@ static void ui_extra_setup_camera_settings_slider_touch_areas(void)
         }
 
         lv_slider_set_range(sliders[i], 0, 100);
-        lv_obj_clear_flag(sliders[i], LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_remove_flag(sliders[i], LV_OBJ_FLAG_CLICKABLE);
 
         if (camera_settings_slider_touch_area[i] && lv_obj_is_valid(camera_settings_slider_touch_area[i])) {
             if (lv_obj_get_parent(camera_settings_slider_touch_area[i]) != panels[i]) {
@@ -726,7 +726,7 @@ static void ui_extra_setup_camera_settings_slider_touch_areas(void)
             lv_obj_set_style_bg_opa(camera_settings_slider_touch_area[i], LV_OPA_TRANSP, 0);
             lv_obj_set_style_border_opa(camera_settings_slider_touch_area[i], LV_OPA_TRANSP, 0);
             lv_obj_set_style_pad_all(camera_settings_slider_touch_area[i], 0, 0);
-            lv_obj_clear_flag(camera_settings_slider_touch_area[i], LV_OBJ_FLAG_SCROLLABLE);
+            lv_obj_remove_flag(camera_settings_slider_touch_area[i], LV_OBJ_FLAG_SCROLLABLE);
             lv_obj_add_flag(camera_settings_slider_touch_area[i], LV_OBJ_FLAG_CLICKABLE);
             lv_obj_add_flag(camera_settings_slider_touch_area[i], LV_OBJ_FLAG_EVENT_BUBBLE);
 
@@ -781,7 +781,7 @@ static void save_camera_settings(void)
 static void update_camera_settings_focus(int item_index) {
     // Clear focus of all items
     for (int i = 0; i < 5; i++) {
-        lv_obj_clear_state(camera_settings_items[i], LV_STATE_FOCUSED);
+        lv_obj_remove_state(camera_settings_items[i], LV_STATE_FOCUSED);
     }
     
     // Set focus of the current item
@@ -796,7 +796,7 @@ static void switch_to_camera_settings_panel(void) {
     // Hide main settings panel
     lv_obj_add_flag(ui_PanelSettings, LV_OBJ_FLAG_HIDDEN);
     // Show camera settings panel
-    lv_obj_clear_flag(ui_PanelCameraSettings, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelCameraSettings, LV_OBJ_FLAG_HIDDEN);
     
     // Initialize camera settings items
     camera_settings_items[0] = ui_PanelPanelSettingsContrast;
@@ -825,7 +825,7 @@ static void switch_to_main_settings_panel(void) {
     // Hide camera settings panel
     lv_obj_add_flag(ui_PanelCameraSettings, LV_OBJ_FLAG_HIDDEN);
     // Show main settings panel
-    lv_obj_clear_flag(ui_PanelSettings, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelSettings, LV_OBJ_FLAG_HIDDEN);
     
     // Update flag
     is_camera_settings_panel_active = false;
@@ -933,38 +933,7 @@ static void app_extra_img_set_zoom(lv_obj_t * obj, uint16_t zoom)
 {
     if (!obj) return;
     
-    lv_img_t * img = (lv_img_t *)obj;
-    if(zoom == img->zoom) return;
-
-    if(zoom == 0) zoom = 1;
-
-    lv_obj_update_layout(obj);
-
-    lv_coord_t w = lv_obj_get_width(obj);
-    lv_coord_t h = lv_obj_get_height(obj);
-    lv_area_t a;
-    _lv_img_buf_get_transformed_area(&a, w, h, img->angle, img->zoom >> 8, &img->pivot);
-    a.x1 += obj->coords.x1 - 1;
-    a.y1 += obj->coords.y1 - 1;
-    a.x2 += obj->coords.x1 + 1;
-    a.y2 += obj->coords.y1 + 1;
-    lv_obj_invalidate_area(obj, &a);
-
-    img->zoom = zoom;
-
-    /* Disable invalidations because lv_obj_refresh_ext_draw_size would invalidate
-     * the whole ext draw area */
-    lv_disp_t * disp = lv_obj_get_disp(obj);
-    lv_disp_enable_invalidation(disp, false);
-    lv_obj_refresh_ext_draw_size(obj);
-    lv_disp_enable_invalidation(disp, true);
-
-    _lv_img_buf_get_transformed_area(&a, w, h, img->angle, img->zoom, &img->pivot);
-    a.x1 += obj->coords.x1 - 1;
-    a.y1 += obj->coords.y1 - 1;
-    a.x2 += obj->coords.x1 + 1;
-    a.y2 += obj->coords.y1 + 1;
-    lv_obj_invalidate_area(obj, &a);
+    lv_image_set_scale(obj, zoom ? zoom : 1);
 }
 
 /**
@@ -980,7 +949,7 @@ static lv_obj_t * create_img_button(lv_obj_t *parent, const void *img_src, const
         return NULL;
     }
     
-    lv_obj_t * btn = lv_btn_create(parent);
+    lv_obj_t * btn = lv_button_create(parent);
     
     lv_obj_set_user_data(btn, (void *)btn_text);
     
@@ -994,19 +963,19 @@ static lv_obj_t * create_img_button(lv_obj_t *parent, const void *img_src, const
     lv_obj_set_style_shadow_ofs_x(btn, 0, 0);
     lv_obj_set_style_shadow_ofs_y(btn, 0, 0);
     
-    lv_coord_t side = LV_MIN(UI_SCALE_X(50), UI_SCALE_Y(50));
+    int32_t side = LV_MIN(UI_SCALE_X(50), UI_SCALE_Y(50));
     lv_obj_set_size(btn, side, side);
 
     lv_obj_add_event_cb(btn, ui_extra_menu_item_clicked_cb, LV_EVENT_CLICKED, NULL);
 
     // Create and configure the icon
-    lv_obj_t * img = lv_img_create(btn);
-    lv_img_set_src(img, img_src);
+    lv_obj_t * img = lv_image_create(btn);
+    lv_image_set_src(img, img_src);
     lv_obj_set_size(img, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
     lv_obj_align(img, LV_ALIGN_CENTER, 0, 0);
-    lv_img_set_zoom(img, IMG_BASE_ZOOM);
-    lv_obj_refr_size(img);
-    lv_img_set_size_mode(img, LV_IMG_SIZE_MODE_REAL);
+    lv_image_set_scale(img, IMG_BASE_ZOOM);
+    lv_obj_update_layout(img);
+    lv_image_set_inner_align(img, LV_IMAGE_ALIGN_CENTER);
     lv_obj_add_flag(img, LV_OBJ_FLAG_FLOATING);
     
     return btn;
@@ -1020,12 +989,12 @@ static void update_settings_focus(int new_item)
 {
     // Clear the focus of all settings items
     for (int i = 0; i < 5; i++) {
-        lv_event_send(settings_items[i], LV_EVENT_DEFOCUSED, NULL);
+        lv_obj_send_event(settings_items[i], LV_EVENT_DEFOCUSED, NULL);
     }
     
     // Set the focus of the new selected item
     current_settings_item = new_item;
-    lv_event_send(settings_items[current_settings_item], LV_EVENT_FOCUSED, NULL);
+    lv_obj_send_event(settings_items[current_settings_item], LV_EVENT_FOCUSED, NULL);
     ESP_LOGD(TAG, "Settings: selected item %d", current_settings_item);
 }
 
@@ -1034,27 +1003,27 @@ static ui_axis_t ui_axis_other(ui_axis_t axis)
     return axis == UI_AXIS_X ? UI_AXIS_Y : UI_AXIS_X;
 }
 
-static lv_coord_t ui_scale_by_axis(ui_axis_t axis, lv_coord_t v)
+static int32_t ui_scale_by_axis(ui_axis_t axis, int32_t v)
 {
     return axis == UI_AXIS_X ? UI_SCALE_X(v) : UI_SCALE_Y(v);
 }
 
-static lv_coord_t ui_obj_size_on_axis(lv_obj_t * obj, ui_axis_t axis)
+static int32_t ui_obj_size_on_axis(lv_obj_t * obj, ui_axis_t axis)
 {
     return axis == UI_AXIS_X ? lv_obj_get_width(obj) : lv_obj_get_height(obj);
 }
 
-static lv_coord_t ui_area_center_on_axis(const lv_area_t * a, ui_axis_t axis)
+static int32_t ui_area_center_on_axis(const lv_area_t * a, ui_axis_t axis)
 {
     return axis == UI_AXIS_X ? (a->x1 + lv_area_get_width(a) / 2) : (a->y1 + lv_area_get_height(a) / 2);
 }
 
-static lv_coord_t ui_btn_size_on_axis(ui_axis_t axis)
+static int32_t ui_btn_size_on_axis(ui_axis_t axis)
 {
     return axis == UI_AXIS_X ? btn_width : btn_height;
 }
 
-static void ui_obj_set_translate_on_axis(lv_obj_t * obj, ui_axis_t axis, lv_coord_t v)
+static void ui_obj_set_translate_on_axis(lv_obj_t * obj, ui_axis_t axis, int32_t v)
 {
     switch(axis)
     {
@@ -1071,8 +1040,8 @@ static void ui_obj_set_translate_on_axis(lv_obj_t * obj, ui_axis_t axis, lv_coor
 
 static ui_axis_t ui_menu_detect_scroll_axis(lv_obj_t * cont)
 {
-    lv_coord_t range_x = lv_obj_get_scroll_left(cont) + lv_obj_get_scroll_right(cont);
-    lv_coord_t range_y = lv_obj_get_scroll_top(cont) + lv_obj_get_scroll_bottom(cont);
+    int32_t range_x = lv_obj_get_scroll_left(cont) + lv_obj_get_scroll_right(cont);
+    int32_t range_y = lv_obj_get_scroll_top(cont) + lv_obj_get_scroll_bottom(cont);
 
     if (range_x == 0 && range_y == 0) {
         return lv_obj_get_width(cont) >= lv_obj_get_height(cont) ? UI_AXIS_X : UI_AXIS_Y;
@@ -1105,39 +1074,39 @@ static void scroll_event_cb(lv_event_t * e)
     ui_axis_t axis_scroll = ui_menu_detect_scroll_axis(cont);
     ui_axis_t axis_translate = ui_axis_other(axis_scroll);
 
-    lv_coord_t cont_center = ui_area_center_on_axis(&cont_a, axis_scroll);
+    int32_t cont_center = ui_area_center_on_axis(&cont_a, axis_scroll);
 
-    lv_coord_t r = ui_obj_size_on_axis(cont, axis_scroll) / 2;
-    lv_coord_t max_translate = ui_obj_size_on_axis(cont, axis_translate) - (lv_coord_t)((float)ui_btn_size_on_axis(axis_translate) * BTN_ZOOM_FACTOR);
+    int32_t r = ui_obj_size_on_axis(cont, axis_scroll) / 2;
+    int32_t max_translate = ui_obj_size_on_axis(cont, axis_translate) - (int32_t)((float)ui_btn_size_on_axis(axis_translate) * BTN_ZOOM_FACTOR);
     max_translate = max_translate > 0 ? max_translate : 0;
-    lv_coord_t y_range = max_translate > 0 ? max_translate : 1;
+    int32_t y_range = max_translate > 0 ? max_translate : 1;
     uint32_t child_cnt = lv_obj_get_child_cnt(cont);
     
     // Find the closest child to center
     lv_obj_t * closest_child = NULL;
-    lv_coord_t min_diff = LV_COORD_MAX;
+    int32_t min_diff = LV_COORD_MAX;
     
     for(uint32_t i = 0; i < child_cnt; i++) {
         lv_obj_t * child = lv_obj_get_child(cont, i);
         lv_area_t child_a;
         lv_obj_get_coords(child, &child_a);
 
-        lv_coord_t child_center = ui_area_center_on_axis(&child_a, axis_scroll);
-        lv_coord_t diff = LV_ABS(child_center - cont_center);
+        int32_t child_center = ui_area_center_on_axis(&child_a, axis_scroll);
+        int32_t diff = LV_ABS(child_center - cont_center);
         
         if(diff < min_diff) {
             min_diff = diff;
             closest_child = child;
         }
 
-        lv_coord_t y = max_translate;
+        int32_t y = max_translate;
         if (diff < r) {
             lv_sqrt_res_t sqrt_res;
             lv_sqrt((uint32_t)r * (uint32_t)r - (uint32_t)diff * (uint32_t)diff, &sqrt_res, 0x8000);
-            y = LV_MIN((lv_coord_t)(r - sqrt_res.i), max_translate);
+            y = LV_MIN((int32_t)(r - sqrt_res.i), max_translate);
         }
 
-        lv_coord_t translate = ui_scale_by_axis(axis_translate, 6) + (ARC_RIGHT_HALF ? (max_translate - y) : y);
+        int32_t translate = ui_scale_by_axis(axis_translate, 6) + (ARC_RIGHT_HALF ? (max_translate - y) : y);
         ui_obj_set_translate_on_axis(child, axis_translate, translate);
         lv_obj_set_style_opa(child, LV_OPA_COVER - lv_map(y, 0, y_range, 0, LV_OPA_COVER), 0);
         lv_obj_set_size(child, btn_width, btn_height);
@@ -1162,20 +1131,20 @@ static void scroll_end_event_cb(lv_event_t * e)
     lv_obj_get_coords(cont, &cont_a);
 
     ui_axis_t axis_scroll = ui_menu_detect_scroll_axis(cont);
-    lv_coord_t cont_center = ui_area_center_on_axis(&cont_a, axis_scroll);
+    int32_t cont_center = ui_area_center_on_axis(&cont_a, axis_scroll);
     
     // Find the closest child to the center
     uint32_t child_cnt = lv_obj_get_child_cnt(cont);
     lv_obj_t * closest_child = NULL;
-    lv_coord_t min_diff = LV_COORD_MAX;
+    int32_t min_diff = LV_COORD_MAX;
     
     for(uint32_t i = 0; i < child_cnt; i++) {
         lv_obj_t * child = lv_obj_get_child(cont, i);
         lv_area_t child_a;
         lv_obj_get_coords(child, &child_a);
         
-        lv_coord_t child_center = ui_area_center_on_axis(&child_a, axis_scroll);
-        lv_coord_t diff = LV_ABS(child_center - cont_center);
+        int32_t child_center = ui_area_center_on_axis(&child_a, axis_scroll);
+        int32_t diff = LV_ABS(child_center - cont_center);
         
         if(diff < min_diff) {
             min_diff = diff;
@@ -1194,7 +1163,7 @@ static void scroll_end_event_cb(lv_event_t * e)
                 lv_label_set_text(info_label, btn_text);
 
                 if(current_page == UI_PAGE_MAIN) {
-                    lv_obj_clear_flag(info_label, LV_OBJ_FLAG_HIDDEN);
+                    lv_obj_remove_flag(info_label, LV_OBJ_FLAG_HIDDEN);
                 }
             }
         }
@@ -1208,8 +1177,8 @@ static void scroll_end_event_cb(lv_event_t * e)
             lv_obj_t * img = lv_obj_get_child(child, 0);
             if(img) {
                 app_extra_img_set_zoom(img, IMG_BASE_ZOOM);
-                lv_img_set_angle(img, IMG_SCROLL_CENTER_ANGLE);
-                lv_obj_refr_size(img);
+                lv_image_set_rotation(img, IMG_SCROLL_CENTER_ANGLE);
+                lv_obj_update_layout(img);
                 lv_obj_align(img, LV_ALIGN_CENTER, 0, 0);
             }
         }
@@ -1221,11 +1190,11 @@ static void scroll_end_event_cb(lv_event_t * e)
         lv_obj_t * img = lv_obj_get_child(closest_child, 0);
         if(img) {
             app_extra_img_set_zoom(img, IMG_BASE_ZOOM * IMG_ZOOM_FACTOR);
-            lv_img_set_angle(img, IMG_SCROLL_CENTER_ANGLE);
-            lv_obj_refr_size(img);
+            lv_image_set_rotation(img, IMG_SCROLL_CENTER_ANGLE);
+            lv_obj_update_layout(img);
 
-            lv_coord_t img_off_x = axis_scroll == UI_AXIS_X ? IMG_ZOOM_OFFSET : 0;
-            lv_coord_t img_off_y = axis_scroll == UI_AXIS_Y ? IMG_ZOOM_OFFSET : 0;
+            int32_t img_off_x = axis_scroll == UI_AXIS_X ? IMG_ZOOM_OFFSET : 0;
+            int32_t img_off_y = axis_scroll == UI_AXIS_Y ? IMG_ZOOM_OFFSET : 0;
             lv_obj_align(img, LV_ALIGN_CENTER, img_off_x, img_off_y);
         }
         
@@ -1246,58 +1215,58 @@ static void scroll_end_event_cb(lv_event_t * e)
  */
 static void pop_up_timer_callback(lv_timer_t * timer)
 {
-    if(timer->user_data == ui_PanelCanvasPopupCamera) {
+    if(lv_timer_get_user_data(timer) == ui_PanelCanvasPopupCamera) {
         lv_obj_add_flag(ui_PanelCanvasPopupCamera, LV_OBJ_FLAG_HIDDEN);
     
-        lv_obj_clear_flag(ui_PanelCanvasMaskCamera, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvasFactor, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvas1X, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvas2X, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvas3X, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_ImageCanvasMenu, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_PanelCanvasMaskCamera, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvasFactor, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvas1X, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvas2X, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvas3X, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_ImageCanvasMenu, LV_OBJ_FLAG_HIDDEN);
         
-        is_sd_card_mounted ? lv_obj_clear_flag(ui_ImageCanvasSDcard, LV_OBJ_FLAG_HIDDEN) : lv_obj_clear_flag(ui_ImageCanvasNOSDcard, LV_OBJ_FLAG_HIDDEN);
+        is_sd_card_mounted ? lv_obj_remove_flag(ui_ImageCanvasSDcard, LV_OBJ_FLAG_HIDDEN) : lv_obj_remove_flag(ui_ImageCanvasNOSDcard, LV_OBJ_FLAG_HIDDEN);
 
-    } else if(timer->user_data == ui_PanelCanvasPopupCameraInterval) {
+    } else if(lv_timer_get_user_data(timer) == ui_PanelCanvasPopupCameraInterval) {
         lv_obj_add_flag(ui_PanelCanvasPopupCameraInterval, LV_OBJ_FLAG_HIDDEN);
 
-        lv_obj_clear_flag(ui_PanelCanvasMaskCameraInterval, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvasFactor, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvas5mplus, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvas5mSub, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_ImageCanvasMenu, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvasInvervalTime, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_PanelCanvasMaskCameraInterval, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvasFactor, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvas5mplus, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvas5mSub, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_ImageCanvasMenu, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvasInvervalTime, LV_OBJ_FLAG_HIDDEN);
 
-        is_sd_card_mounted ? lv_obj_clear_flag(ui_ImageCanvasSDcard, LV_OBJ_FLAG_HIDDEN) : lv_obj_clear_flag(ui_ImageCanvasNOSDcard, LV_OBJ_FLAG_HIDDEN);
+        is_sd_card_mounted ? lv_obj_remove_flag(ui_ImageCanvasSDcard, LV_OBJ_FLAG_HIDDEN) : lv_obj_remove_flag(ui_ImageCanvasNOSDcard, LV_OBJ_FLAG_HIDDEN);
 
-    } else if(timer->user_data == ui_PanelCanvasPopupVideoMode) {
+    } else if(lv_timer_get_user_data(timer) == ui_PanelCanvasPopupVideoMode) {
         lv_obj_add_flag(ui_PanelCanvasPopupVideoMode, LV_OBJ_FLAG_HIDDEN);
 
-        lv_obj_clear_flag(ui_PanelCanvasMaskVideoMode, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_ImageCanvasMenu, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvas1X, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvas2X, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvas3X, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvasFactor, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_PanelCanvasMaskVideoMode, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_ImageCanvasMenu, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvas1X, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvas2X, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvas3X, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvasFactor, LV_OBJ_FLAG_HIDDEN);
 
-        is_sd_card_mounted ? lv_obj_clear_flag(ui_ImageCanvasSDcard, LV_OBJ_FLAG_HIDDEN) : lv_obj_clear_flag(ui_ImageCanvasNOSDcard, LV_OBJ_FLAG_HIDDEN);
-    } else if(timer->user_data == ui_PanelCanvasPopupAICamera) {
+        is_sd_card_mounted ? lv_obj_remove_flag(ui_ImageCanvasSDcard, LV_OBJ_FLAG_HIDDEN) : lv_obj_remove_flag(ui_ImageCanvasNOSDcard, LV_OBJ_FLAG_HIDDEN);
+    } else if(lv_timer_get_user_data(timer) == ui_PanelCanvasPopupAICamera) {
         lv_obj_add_flag(ui_PanelCanvasPopupAICamera, LV_OBJ_FLAG_HIDDEN);
 
-        lv_obj_clear_flag(ui_PanelCanvasMaskAICamera, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_LabelCanvasFactor, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_ImageCanvasUp, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_ImageCanvasDown, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_ImageCanvasMenu, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_PanelCanvasMaskAICamera, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_LabelCanvasFactor, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_ImageCanvasUp, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_ImageCanvasDown, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_ImageCanvasMenu, LV_OBJ_FLAG_HIDDEN);
         
         // Show AI mode label after popup disappears
         if (ai_mode_label != NULL) {
-            lv_obj_clear_flag(ai_mode_label, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(ai_mode_label, LV_OBJ_FLAG_HIDDEN);
         }
     }
 
     if(lv_popup_timer){
-        lv_timer_del(lv_popup_timer);
+        lv_timer_delete(lv_popup_timer);
         lv_popup_timer = NULL;
     }
 }
@@ -1314,7 +1283,7 @@ static void take_photos_popup_timer_callback(lv_timer_t * timer)
 
     while(true) {
         if (lv_take_photos_popup_timer == NULL) break;
-        lv_timer_del(lv_take_photos_popup_timer);
+        lv_timer_delete(lv_take_photos_popup_timer);
         lv_take_photos_popup_timer = NULL;
         break;
     }
@@ -1328,10 +1297,10 @@ static void usb_disk_timer_callback(lv_timer_t * timer)
 {
     lv_obj_add_flag(ui_ImageScreenUSBWarning, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(ui_ImageScreenUSB, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_ImageScreenUSBSuccess, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_ImageScreenUSBSuccess, LV_OBJ_FLAG_HIDDEN);
 
     if (lv_usb_disk_timer) {
-        lv_timer_del(lv_usb_disk_timer);
+        lv_timer_delete(lv_usb_disk_timer);
         lv_usb_disk_timer = NULL;
     }
 }
@@ -1363,7 +1332,7 @@ static void interval_timer_callback(lv_timer_t * timer)
     lv_obj_add_flag(ui_PanelInrervalTimePrompt, LV_OBJ_FLAG_HIDDEN);
 
     if(lv_interval_timer){
-        lv_timer_del(lv_interval_timer);
+        lv_timer_delete(lv_interval_timer);
         lv_interval_timer = NULL;
     }
 }
@@ -1374,25 +1343,25 @@ static void interval_timer_callback(lv_timer_t * timer)
  */
 static void pop_up_additional_photo_callback(lv_timer_t * timer)
 {
-    if(timer->user_data == ui_PanelCanvasPopupIntervalTimerWarning) {
+    if(lv_timer_get_user_data(timer) == ui_PanelCanvasPopupIntervalTimerWarning) {
         lv_obj_add_flag(ui_PanelCanvasPopupIntervalTimerWarning, LV_OBJ_FLAG_HIDDEN);
 
         app_video_stream_start_interval_photo(interval_time);
-    } else if (timer->user_data == ui_PanelCanvasPopupIntervalTimerWarningEnd) {
+    } else if (lv_timer_get_user_data(timer) == ui_PanelCanvasPopupIntervalTimerWarningEnd) {
         lv_obj_add_flag(ui_PanelCanvasPopupIntervalTimerWarningEnd, LV_OBJ_FLAG_HIDDEN);
     }
 
-    lv_obj_clear_flag(ui_PanelCanvasMaskCameraInterval, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_LabelCanvasFactor, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_LabelCanvas5mplus, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_LabelCanvas5mSub, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_ImageCanvasMenu, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_LabelCanvasInvervalTime, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelCanvasMaskCameraInterval, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_LabelCanvasFactor, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_LabelCanvas5mplus, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_LabelCanvas5mSub, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_ImageCanvasMenu, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_LabelCanvasInvervalTime, LV_OBJ_FLAG_HIDDEN);
 
-    is_sd_card_mounted ? lv_obj_clear_flag(ui_ImageCanvasSDcard, LV_OBJ_FLAG_HIDDEN) : lv_obj_clear_flag(ui_ImageCanvasNOSDcard, LV_OBJ_FLAG_HIDDEN);
+    is_sd_card_mounted ? lv_obj_remove_flag(ui_ImageCanvasSDcard, LV_OBJ_FLAG_HIDDEN) : lv_obj_remove_flag(ui_ImageCanvasNOSDcard, LV_OBJ_FLAG_HIDDEN);
     
     if(lv_additional_photo_timer){
-        lv_timer_del(lv_additional_photo_timer);
+        lv_timer_delete(lv_additional_photo_timer);
         lv_additional_photo_timer = NULL;
     }
 }
@@ -1408,8 +1377,8 @@ static void lv_scroll_create(void)
 {
     // Create main container
     scroll_cont = lv_obj_create(ui_PanelCanvas);
-    lv_coord_t bar_h = UI_SCALE_Y(90);
-    lv_obj_set_size(scroll_cont, BSP_LCD_H_RES, bar_h);
+    int32_t bar_h = UI_SCALE_Y(90);
+    lv_obj_set_size(scroll_cont, LCD35_WIDTH, bar_h);
     lv_obj_align(scroll_cont, LV_ALIGN_TOP_MID, 0, UI_SCALE_Y(10));
     
     // Set container properties
@@ -1477,12 +1446,12 @@ static void lv_scroll_create(void)
     ui_axis_t axis_scroll = ui_menu_detect_scroll_axis(scroll_cont);
     ui_axis_t axis_translate = ui_axis_other(axis_scroll);
 
-    lv_coord_t max_translate_init = ui_obj_size_on_axis(scroll_cont, axis_translate) - (lv_coord_t)((float)ui_btn_size_on_axis(axis_translate) * BTN_ZOOM_FACTOR);
+    int32_t max_translate_init = ui_obj_size_on_axis(scroll_cont, axis_translate) - (int32_t)((float)ui_btn_size_on_axis(axis_translate) * BTN_ZOOM_FACTOR);
     max_translate_init = max_translate_init > 0 ? max_translate_init : 0;
 
-    lv_coord_t cont_x = 0;
-    lv_coord_t cont_y = UI_SCALE_Y(10);
-    lv_coord_t shift = ARC_RIGHT_HALF ? -max_translate_init : 0;
+    int32_t cont_x = 0;
+    int32_t cont_y = UI_SCALE_Y(10);
+    int32_t shift = ARC_RIGHT_HALF ? -max_translate_init : 0;
     cont_x = axis_translate == UI_AXIS_X ? shift : cont_x;
     cont_y = axis_translate == UI_AXIS_Y ? (cont_y + shift) : cont_y;
     lv_obj_align(scroll_cont, LV_ALIGN_TOP_MID, cont_x, cont_y);
@@ -1492,7 +1461,7 @@ static void lv_scroll_create(void)
     lv_obj_set_style_transform_pivot_y(info_label, 10, 0);
     lv_obj_set_style_transform_angle(info_label, 900, 0);
 
-    lv_coord_t center_pad = (ui_obj_size_on_axis(scroll_cont, axis_scroll) - ui_btn_size_on_axis(axis_scroll)) / 2;
+    int32_t center_pad = (ui_obj_size_on_axis(scroll_cont, axis_scroll) - ui_btn_size_on_axis(axis_scroll)) / 2;
     center_pad = center_pad > 0 ? center_pad : 0;
     switch(axis_scroll)
     {
@@ -1520,15 +1489,15 @@ static void lv_scroll_create(void)
             lv_obj_set_flex_flow(vkey_cont, LV_FLEX_FLOW_ROW);
             lv_obj_set_flex_align(vkey_cont, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
             lv_obj_set_style_pad_column(vkey_cont, UI_SCALE_X(12), 0);
-            lv_obj_clear_flag(vkey_cont, LV_OBJ_FLAG_SCROLLABLE);
-            lv_obj_clear_flag(vkey_cont, LV_OBJ_FLAG_CLICKABLE);
+            lv_obj_remove_flag(vkey_cont, LV_OBJ_FLAG_SCROLLABLE);
+            lv_obj_remove_flag(vkey_cont, LV_OBJ_FLAG_CLICKABLE);
         }
 
         lv_obj_set_size(vkey_cont, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
     }
 
     // Initialize scroll position
-    lv_event_send(scroll_cont, LV_EVENT_SCROLL, NULL);
+    lv_obj_send_event(scroll_cont, LV_EVENT_SCROLL, NULL);
     lv_obj_scroll_to_view(lv_obj_get_child(scroll_cont, 0), LV_ANIM_OFF);
 
     const char* initial_text = lv_obj_get_user_data(lv_obj_get_child(scroll_cont, 0));
@@ -1545,7 +1514,7 @@ static void ui_extra_vkey_restore_default_layout(void)
 
     if (ui_ImageCanvasSelect) {
         lv_obj_set_style_opa(ui_ImageCanvasSelect, LV_OPA_COVER, 0);
-        lv_obj_clear_state(ui_ImageCanvasSelect, LV_STATE_DISABLED);
+        lv_obj_remove_state(ui_ImageCanvasSelect, LV_STATE_DISABLED);
     }
 
     if (ui_ImageCanvasSelect && lv_obj_get_parent(ui_ImageCanvasSelect) != ui_PanelCanvas) {
@@ -1579,7 +1548,7 @@ static void ui_extra_vkey_apply_main_layout(void)
 
     if (ui_ImageCanvasSelect) {
         lv_obj_set_style_opa(ui_ImageCanvasSelect, LV_OPA_COVER, 0);
-        lv_obj_clear_state(ui_ImageCanvasSelect, LV_STATE_DISABLED);
+        lv_obj_remove_state(ui_ImageCanvasSelect, LV_STATE_DISABLED);
     }
 
     if (ui_ImageCanvasUp && lv_obj_get_parent(ui_ImageCanvasUp) != vkey_cont) {
@@ -1615,8 +1584,8 @@ static void ui_extra_vkey_apply_ai_detect_layout(void)
         lv_obj_set_flex_flow(vkey_cont, LV_FLEX_FLOW_ROW);
         lv_obj_set_flex_align(vkey_cont, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
         lv_obj_set_style_pad_column(vkey_cont, UI_SCALE_X(12), 0);
-        lv_obj_clear_flag(vkey_cont, LV_OBJ_FLAG_SCROLLABLE);
-        lv_obj_clear_flag(vkey_cont, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_remove_flag(vkey_cont, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_remove_flag(vkey_cont, LV_OBJ_FLAG_CLICKABLE);
     }
 
     if (!vkey_cont) {
@@ -1742,7 +1711,7 @@ static void ui_extra_clear_popup_window(void)
             
             // Make sure AI mode label is visible when in AI detect page and popup is cleared
             if (current_page == UI_PAGE_AI_DETECT && ai_mode_label != NULL) {
-                lv_obj_clear_flag(ai_mode_label, LV_OBJ_FLAG_HIDDEN);
+                lv_obj_remove_flag(ai_mode_label, LV_OBJ_FLAG_HIDDEN);
             }
     }
 }
@@ -1756,11 +1725,11 @@ static void ui_extra_redirect_to_main_page(void)
 
     ui_extra_clear_page();
 
-    lv_obj_clear_flag(scroll_cont, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(info_label, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_ImageCanvasSelect, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_ImageCanvasUp, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_ImageCanvasDown, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(scroll_cont, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(info_label, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_ImageCanvasSelect, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_ImageCanvasUp, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_ImageCanvasDown, LV_OBJ_FLAG_HIDDEN);
 
     _ui_screen_change(&ui_ScreenCamera, LV_SCR_LOAD_ANIM_NONE, 0, 0, ui_ScreenCamera_screen_init);
 
@@ -1780,7 +1749,7 @@ static void ui_extra_redirect_to_camera_page(void)
 
     ui_extra_clear_page();
 
-    lv_obj_clear_flag(ui_PanelCanvasPopupCamera, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelCanvasPopupCamera, LV_OBJ_FLAG_HIDDEN);
     if(!lv_popup_timer){
         lv_popup_timer = lv_timer_create(pop_up_timer_callback, 5000, ui_PanelCanvasPopupCamera);
     }
@@ -1795,7 +1764,7 @@ static void ui_extra_redirect_to_interval_camera_page(void)
 
     ui_extra_clear_page();
 
-    lv_obj_clear_flag(ui_PanelCanvasPopupCameraInterval, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelCanvasPopupCameraInterval, LV_OBJ_FLAG_HIDDEN);
     if(!lv_popup_timer){
         lv_popup_timer = lv_timer_create(pop_up_timer_callback, 5000, ui_PanelCanvasPopupCameraInterval);
     }
@@ -1812,7 +1781,7 @@ static void ui_extra_redirect_to_video_mode_page(void)
 
     ui_extra_clear_page();
     
-    lv_obj_clear_flag(ui_PanelCanvasPopupVideoMode, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelCanvasPopupVideoMode, LV_OBJ_FLAG_HIDDEN);
     if(!lv_popup_timer){
         lv_popup_timer = lv_timer_create(pop_up_timer_callback, 5000, ui_PanelCanvasPopupVideoMode);
     }
@@ -1836,7 +1805,7 @@ static void ui_extra_redirect_to_album_page(void)
     if(is_sd_card_mounted) {
         lv_obj_add_flag(ui_PanelAlbumPopupSDWarning, LV_OBJ_FLAG_HIDDEN);
     } else {
-        lv_obj_clear_flag(ui_PanelAlbumPopupSDWarning, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_PanelAlbumPopupSDWarning, LV_OBJ_FLAG_HIDDEN);
     }
 }
 
@@ -1856,9 +1825,9 @@ static void ui_extra_redirect_to_usb_disk_page(void)
     if(is_usb_disk_mounted) {
         lv_obj_add_flag(ui_ImageScreenUSB, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(ui_ImageScreenUSBWarning, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_ImageScreenUSBSuccess, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_ImageScreenUSBSuccess, LV_OBJ_FLAG_HIDDEN);
     } else {
-        lv_obj_clear_flag(ui_ImageScreenUSB, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_ImageScreenUSB, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(ui_ImageScreenUSBSuccess, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(ui_ImageScreenUSBWarning, LV_OBJ_FLAG_HIDDEN);
     }
@@ -1866,7 +1835,7 @@ static void ui_extra_redirect_to_usb_disk_page(void)
     if(is_sd_card_mounted) {
         lv_obj_add_flag(ui_ImageUSBNOSDcard, LV_OBJ_FLAG_HIDDEN);
     } else {
-        lv_obj_clear_flag(ui_ImageUSBNOSDcard, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_ImageUSBNOSDcard, LV_OBJ_FLAG_HIDDEN);
     }
 }
 
@@ -1879,11 +1848,11 @@ static void ui_extra_redirect_to_settings_page(void)
 
     ui_extra_clear_page();
     
-    lv_obj_clear_flag(ui_PanelSettings, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_PanelSettingsMenu, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_ImageCanvasSelect, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_ImageCanvasUp, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_ImageCanvasDown, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelSettings, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelSettingsMenu, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_ImageCanvasSelect, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_ImageCanvasUp, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_ImageCanvasDown, LV_OBJ_FLAG_HIDDEN);
 
     ui_extra_vkey_apply_main_layout();
 
@@ -1913,9 +1882,9 @@ static void ui_extra_redirect_to_ai_detect_page(void)
 
     ui_extra_clear_page();
 
-    lv_obj_clear_flag(ui_ImageCanvasUp, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_ImageCanvasDown, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(ui_ImageCanvasSelect, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_ImageCanvasUp, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_ImageCanvasDown, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_ImageCanvasSelect, LV_OBJ_FLAG_HIDDEN);
 
     ui_extra_vkey_apply_ai_detect_layout();
 
@@ -1944,7 +1913,7 @@ static void ui_extra_redirect_to_ai_detect_page(void)
     ui_extra_update_ai_detect_mode_label();
     
     // Show popup
-    lv_obj_clear_flag(ui_PanelCanvasPopupAICamera, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelCanvasPopupAICamera, LV_OBJ_FLAG_HIDDEN);
     if(!lv_popup_timer){
         lv_popup_timer = lv_timer_create(pop_up_timer_callback, 5000, ui_PanelCanvasPopupAICamera);
     }
@@ -1983,7 +1952,7 @@ static void ui_extra_change_ai_detect_mode(ai_detect_mode_t mode)
     
     // Ensure label is visible if popup is not visible
     if (ai_mode_label != NULL && lv_obj_has_flag(ui_PanelCanvasPopupAICamera, LV_OBJ_FLAG_HIDDEN)) {
-        lv_obj_clear_flag(ai_mode_label, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ai_mode_label, LV_OBJ_FLAG_HIDDEN);
     }
     
     // Log the mode change (mode value is only used for UI display)
@@ -1998,9 +1967,9 @@ static void ui_extra_focus_on_picture_delete(void)
 {
     if(lv_obj_has_state(ui_ButtonPanelImageScreenAlbumDeleteYES, LV_STATE_FOCUSED)) {
         lv_obj_add_state(ui_ButtonPanelImageScreenAlbumDeleteNO, LV_STATE_FOCUSED);
-        lv_obj_clear_state(ui_ButtonPanelImageScreenAlbumDeleteYES, LV_STATE_FOCUSED);
+        lv_obj_remove_state(ui_ButtonPanelImageScreenAlbumDeleteYES, LV_STATE_FOCUSED);
     } else {
-        lv_obj_clear_state(ui_ButtonPanelImageScreenAlbumDeleteNO, LV_STATE_FOCUSED);
+        lv_obj_remove_state(ui_ButtonPanelImageScreenAlbumDeleteNO, LV_STATE_FOCUSED);
         lv_obj_add_state(ui_ButtonPanelImageScreenAlbumDeleteYES, LV_STATE_FOCUSED);
     }
 }
@@ -2025,7 +1994,7 @@ void ui_extra_goto_page(ui_page_t page)
 
         while(true) {
             if (lv_take_photos_popup_timer == NULL) break;
-            lv_timer_del(lv_take_photos_popup_timer);
+            lv_timer_delete(lv_take_photos_popup_timer);
             lv_take_photos_popup_timer = NULL;
             break;
         }
@@ -2209,10 +2178,10 @@ void ui_extra_set_sd_card_mounted(bool mounted)
 
     if(is_sd_card_mounted) {
         lv_obj_add_flag(ui_ImageCanvasNOSDcard, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_ImageCanvasSDcard, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_ImageCanvasSDcard, LV_OBJ_FLAG_HIDDEN);
     } else {
         lv_obj_add_flag(ui_ImageCanvasSDcard, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_clear_flag(ui_ImageCanvasNOSDcard, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ui_ImageCanvasNOSDcard, LV_OBJ_FLAG_HIDDEN);
     }
 }
 
@@ -2306,7 +2275,7 @@ void ui_extra_start_interval_timer(void)
     ui_extra_clear_page();
     ui_extra_obj_rotate_cw_90(ui_PanelCanvasPopupIntervalTimerWarning);
     lv_label_set_text_fmt(ui_LabelPanelCanvasPopupIntervalTimer, "Starting %d min", interval_time);
-    lv_obj_clear_flag(ui_PanelCanvasPopupIntervalTimerWarning, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelCanvasPopupIntervalTimerWarning, LV_OBJ_FLAG_HIDDEN);
 }
 
 /**
@@ -2322,7 +2291,7 @@ void ui_extra_popup_interval_timer_warning(void)
     ui_extra_obj_rotate_cw_90(ui_PanelCanvasPopupIntervalTimerWarningEnd);
     lv_label_set_text_fmt(ui_LabelPanelCanvasPopupIntervalTimerEnd, "Ended %d min", interval_time);
     lv_label_set_text_fmt(ui_LabelPanelCanvasPopupCameraIntervalTimerWarningEnd, "%d photos saved to \n       SD Card", saved_photo_count);
-    lv_obj_clear_flag(ui_PanelCanvasPopupIntervalTimerWarningEnd, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelCanvasPopupIntervalTimerWarningEnd, LV_OBJ_FLAG_HIDDEN);
 
     if(!lv_additional_photo_timer){
         lv_additional_photo_timer = lv_timer_create(pop_up_additional_photo_callback, 5000, ui_PanelCanvasPopupIntervalTimerWarningEnd);
@@ -2348,8 +2317,8 @@ void ui_extra_popup_take_photos_count(void)
             lv_obj_set_style_radius(take_photos_popup, UI_SCALE_X(12), 0);
             lv_obj_set_style_pad_all(take_photos_popup, UI_SCALE_X(14), 0);
 
-            lv_obj_clear_flag(take_photos_popup, LV_OBJ_FLAG_SCROLLABLE);
-            lv_obj_clear_flag(take_photos_popup, LV_OBJ_FLAG_CLICKABLE);
+            lv_obj_remove_flag(take_photos_popup, LV_OBJ_FLAG_SCROLLABLE);
+            lv_obj_remove_flag(take_photos_popup, LV_OBJ_FLAG_CLICKABLE);
             lv_obj_add_flag(take_photos_popup, LV_OBJ_FLAG_HIDDEN);
 
             take_photos_popup_label = lv_label_create(take_photos_popup);
@@ -2369,12 +2338,12 @@ void ui_extra_popup_take_photos_count(void)
 
         lv_obj_center(take_photos_popup);
         ui_extra_obj_rotate_cw_90(take_photos_popup);
-        lv_obj_clear_flag(take_photos_popup, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(take_photos_popup, LV_OBJ_FLAG_HIDDEN);
         lv_obj_move_foreground(take_photos_popup);
 
         while(true) {
             if (lv_take_photos_popup_timer == NULL) break;
-            lv_timer_del(lv_take_photos_popup_timer);
+            lv_timer_delete(lv_take_photos_popup_timer);
             lv_take_photos_popup_timer = NULL;
             break;
         }
@@ -2390,7 +2359,7 @@ void ui_extra_popup_take_photos_count(void)
 void ui_extra_popup_camera_sd_space_warning(void)
 {
     ui_extra_clear_page();
-    lv_obj_clear_flag(ui_PanelCanvasPopupSDSpaceWarning, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelCanvasPopupSDSpaceWarning, LV_OBJ_FLAG_HIDDEN);
 }
 
 /**
@@ -2413,7 +2382,7 @@ bool ui_extra_handle_usb_disk_page(void)
         if(!lv_obj_has_flag(ui_ImageScreenUSB, LV_OBJ_FLAG_HIDDEN)) {
             ui_extra_goto_page(UI_PAGE_MAIN);
         } else if (!lv_obj_has_flag(ui_ImageScreenUSBSuccess, LV_OBJ_FLAG_HIDDEN)) {
-            lv_obj_clear_flag(ui_ImageScreenUSBWarning, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(ui_ImageScreenUSBWarning, LV_OBJ_FLAG_HIDDEN);
             lv_obj_add_flag(ui_ImageScreenUSB, LV_OBJ_FLAG_HIDDEN);
             lv_obj_add_flag(ui_ImageScreenUSBSuccess, LV_OBJ_FLAG_HIDDEN);
 
@@ -2432,7 +2401,7 @@ bool ui_extra_handle_usb_disk_page(void)
 void ui_extra_popup_picture_delete_warning(void)
 {
     ui_extra_obj_rotate_cw_90(ui_PanelImageScreenAlbumDelete);
-    lv_obj_clear_flag(ui_PanelImageScreenAlbumDelete, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(ui_PanelImageScreenAlbumDelete, LV_OBJ_FLAG_HIDDEN);
     ui_extra_focus_on_picture_delete();
 }
 
@@ -2469,11 +2438,11 @@ void ui_extra_btn_up(void)
         case UI_PAGE_MAIN:
         {
             ui_axis_t axis_scroll = ui_menu_detect_scroll_axis(scroll_cont);
-            lv_coord_t step = ui_scale_by_axis(axis_scroll, 40);
-            lv_coord_t dx = axis_scroll == UI_AXIS_X ? step : 0;
-            lv_coord_t dy = axis_scroll == UI_AXIS_Y ? step : 0;
+            int32_t step = ui_scale_by_axis(axis_scroll, 40);
+            int32_t dx = axis_scroll == UI_AXIS_X ? step : 0;
+            int32_t dy = axis_scroll == UI_AXIS_Y ? step : 0;
             lv_obj_scroll_by(scroll_cont, dx, dy, LV_ANIM_ON);
-            lv_event_send(scroll_cont, LV_EVENT_SCROLL, NULL);
+            lv_obj_send_event(scroll_cont, LV_EVENT_SCROLL, NULL);
             lv_obj_add_flag(info_label, LV_OBJ_FLAG_HIDDEN);
             break;
         }
@@ -2542,7 +2511,7 @@ void ui_extra_btn_up(void)
             app_extra_set_interval_time(interval_time + INTERVAL_TIME_STEP);
 
             if(lv_obj_has_flag(ui_PanelInrervalTimePrompt, LV_OBJ_FLAG_HIDDEN)) {
-                lv_obj_clear_flag(ui_PanelInrervalTimePrompt, LV_OBJ_FLAG_HIDDEN);
+                lv_obj_remove_flag(ui_PanelInrervalTimePrompt, LV_OBJ_FLAG_HIDDEN);
                 if(!lv_interval_timer) {
                     lv_interval_timer = lv_timer_create(interval_timer_callback, 3000, NULL);
                 }
@@ -2594,11 +2563,11 @@ void ui_extra_btn_down(void)
         case UI_PAGE_MAIN:
         {
             ui_axis_t axis_scroll = ui_menu_detect_scroll_axis(scroll_cont);
-            lv_coord_t step = ui_scale_by_axis(axis_scroll, 40);
-            lv_coord_t dx = axis_scroll == UI_AXIS_X ? -step : 0;
-            lv_coord_t dy = axis_scroll == UI_AXIS_Y ? -step : 0;
+            int32_t step = ui_scale_by_axis(axis_scroll, 40);
+            int32_t dx = axis_scroll == UI_AXIS_X ? -step : 0;
+            int32_t dy = axis_scroll == UI_AXIS_Y ? -step : 0;
             lv_obj_scroll_by(scroll_cont, dx, dy, LV_ANIM_ON);
-            lv_event_send(scroll_cont, LV_EVENT_SCROLL, NULL);
+            lv_obj_send_event(scroll_cont, LV_EVENT_SCROLL, NULL);
             lv_obj_add_flag(info_label, LV_OBJ_FLAG_HIDDEN);
             break;
         }
@@ -2664,7 +2633,7 @@ void ui_extra_btn_down(void)
             app_extra_set_interval_time(interval_time - INTERVAL_TIME_STEP);
             
             if(lv_obj_has_flag(ui_PanelInrervalTimePrompt, LV_OBJ_FLAG_HIDDEN)) {
-                lv_obj_clear_flag(ui_PanelInrervalTimePrompt, LV_OBJ_FLAG_HIDDEN);
+                lv_obj_remove_flag(ui_PanelInrervalTimePrompt, LV_OBJ_FLAG_HIDDEN);
                 if(!lv_interval_timer) {
                     lv_interval_timer = lv_timer_create(interval_timer_callback, 3000, NULL);
                 }
@@ -2815,7 +2784,7 @@ void ui_extra_btn_menu(void)
                 app_video_stream_stop_take_video();
 
                 lv_obj_add_flag(ui_ImageRedDot, LV_OBJ_FLAG_HIDDEN);
-                lv_obj_clear_flag(ui_LabelRedDotTime, LV_OBJ_FLAG_HIDDEN);
+                lv_obj_remove_flag(ui_LabelRedDotTime, LV_OBJ_FLAG_HIDDEN);
                 
                 // Stop the video recording and pause the timer
                 is_video_recording = false;
@@ -2889,7 +2858,7 @@ void ui_extra_btn_encoder(void)
             case UI_PAGE_INTERVAL_CAM:
             case UI_PAGE_VIDEO_MODE:
                 ui_extra_clear_page();
-                lv_obj_clear_flag(ui_PanelCanvasPopupSDWarning, LV_OBJ_FLAG_HIDDEN);
+                lv_obj_remove_flag(ui_PanelCanvasPopupSDWarning, LV_OBJ_FLAG_HIDDEN);
                 break;
             case UI_PAGE_MAIN:
                 ui_extra_btn_menu();
@@ -2966,8 +2935,8 @@ void ui_extra_btn_encoder(void)
 
                 app_video_stream_take_video();
 
-                lv_obj_clear_flag(ui_ImageRedDot, LV_OBJ_FLAG_HIDDEN);
-                lv_obj_clear_flag(ui_LabelRedDotTime, LV_OBJ_FLAG_HIDDEN);
+                lv_obj_remove_flag(ui_ImageRedDot, LV_OBJ_FLAG_HIDDEN);
+                lv_obj_remove_flag(ui_LabelRedDotTime, LV_OBJ_FLAG_HIDDEN);
                 
                 // Reset the video recording seconds and start the timer
                 video_recording_seconds = 0;

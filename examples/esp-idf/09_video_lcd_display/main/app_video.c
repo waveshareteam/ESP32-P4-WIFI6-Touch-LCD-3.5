@@ -29,6 +29,7 @@
 #include "esp_log.h"
 #include "linux/videodev2.h"
 #include "esp_video_init.h"
+#include "esp_board_manager_includes.h"
 #include "app_video.h"
 
 static const char *TAG = "app_video";
@@ -82,15 +83,20 @@ static void app_video_unlock_device(void)
 
 esp_err_t app_video_main(i2c_master_bus_handle_t i2c_bus_handle)
 {
+    dev_camera_config_t *camera;
+    esp_err_t ret = esp_board_manager_get_device_config(ESP_BOARD_DEVICE_NAME_CAMERA, (void **)&camera);
+    if (ret != ESP_OK) {
+        return ret;
+    }
     esp_video_init_csi_config_t csi_config[] = {
         {
             .sccb_config = {
                 .init_sccb = false,
                 .i2c_handle = i2c_bus_handle,
-                .freq      = CONFIG_BSP_I2C_CLK_SPEED_HZ,
+                .freq      = camera->sub_cfg.csi.i2c_freq,
             },
-            .reset_pin = -1,
-            .pwdn_pin  = -1,
+            .reset_pin = camera->sub_cfg.csi.reset_io,
+            .pwdn_pin  = camera->sub_cfg.csi.pwdn_io,
         },
     };
 

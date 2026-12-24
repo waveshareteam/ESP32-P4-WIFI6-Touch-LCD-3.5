@@ -71,7 +71,7 @@ typedef struct {
  * @param qma_rotation The QMA6100 rotation that triggered this change
  * @param user_data User-provided data passed to the callback
  */
-typedef void (*app_qma6100_rotation_callback_t)(lv_disp_rot_t new_rotation, 
+typedef void (*app_qma6100_rotation_callback_t)(lv_display_rotation_t new_rotation,
                                                 qma6100_rotation_t qma_rotation, 
                                                 void *user_data);
 
@@ -85,7 +85,7 @@ typedef void (*app_qma6100_rotation_callback_t)(lv_disp_rot_t new_rotation,
  * successful initialization, the device will automatically rotate the display
  * based on orientation changes.
  * 
- * @param i2c_bus_handle I2C bus handle from BSP initialization
+ * @param i2c_bus_handle I2C bus handle from Board Manager
  * @return ESP_OK on success, ESP_ERR_* on failure
  * 
  * @note The display rotation task is started automatically. If it fails to start,
@@ -273,7 +273,7 @@ bool app_qma6100_is_display_rotation_active(void);
  * @param rotation Pointer to store the current LVGL rotation value
  * @return ESP_OK on success, ESP_ERR_INVALID_ARG if rotation pointer is NULL
  */
-esp_err_t app_qma6100_get_current_display_rotation(lv_disp_rot_t *rotation);
+esp_err_t app_qma6100_get_current_display_rotation(lv_display_rotation_t *rotation);
 
 /* ============================= Callback Management ============================= */
 

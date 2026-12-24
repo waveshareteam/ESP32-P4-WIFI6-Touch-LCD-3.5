@@ -1,14 +1,30 @@
-# 最小工程骨架
+# 01_HowToCreateProject
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-这是仓库中最小的工程布局，只包含根 `CMakeLists.txt`、一个 `main` 组件和空的
-`app_main()`。它用于作为新 ESP-IDF 应用的干净起点，不是硬件功能演示。
+## 功能
 
-```text
+提供一个以空函数 `app_main` 为入口的最小 ESP-IDF 工程。
+
+## 硬件需求
+
+ESP32-P4-WIFI6-Touch-LCD-3.5 开发板和 USB 数据线。
+
+## 怎么运行
+
+激活 ESP-IDF v6.1.1，在本目录执行以下命令。请先确认[芯片版本](../../../docs/revisions_ZH.md)。
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-未修改的应用不会输出串口日志，也不会初始化开发板外设。随着工程扩展，请显式添加依赖
-和 BSP 初始化。仓库 CI 使用 ESP-IDF v5.5.5 与 v6.0.2 检查此骨架。
+## 预期现象
+
+串口输出启动日志，主任务随后返回。
+
+## 常见问题
+
+要查看自己的输出，请在 `main/main.c` 中添加代码。

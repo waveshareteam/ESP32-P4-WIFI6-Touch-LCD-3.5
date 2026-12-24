@@ -9,8 +9,7 @@
 #include "esp_system.h"
 #include "driver/gpio.h"
 #include "driver/jpeg_decode.h"
-#include "bsp/esp-bsp.h"
-#include "bsp_board_extra.h"
+#include "lcd35_gui.h"
 #include "nvs_flash.h"
 #include "nvs.h"
 #include "tinyusb.h"
@@ -570,9 +569,9 @@ esp_err_t app_storage_load_gyroscope_setting(bool *enabled)
  */
 static void app_storage_find_max_pic_num(void) 
 {
-    DIR *dir = opendir(BSP_SD_MOUNT_POINT"/"PIC_FOLDER_NAME);
+    DIR *dir = opendir(LCD35_SD_PATH"/"PIC_FOLDER_NAME);
     if (!dir) {
-        ESP_LOGE(TAG, "Failed to open directory %s/%s", BSP_SD_MOUNT_POINT, PIC_FOLDER_NAME);
+        ESP_LOGE(TAG, "Failed to open directory %s/%s", LCD35_SD_PATH, PIC_FOLDER_NAME);
         return;
     }
 
@@ -615,13 +614,13 @@ esp_err_t app_storage_save_picture(const uint8_t *data, size_t len)
     ESP_LOGI(TAG, "JPEG verified: %"PRId32"x%"PRId32, header_info.width, header_info.height);
     
     char filename[64];
-    sprintf(filename, "%s/%s/pic_%04lu.jpg", BSP_SD_MOUNT_POINT, PIC_FOLDER_NAME, pic_num);
+    sprintf(filename, "%s/%s/pic_%04lu.jpg", LCD35_SD_PATH, PIC_FOLDER_NAME, pic_num);
     
     FILE *file = fopen(filename, "wb");
     if (!file) {
         // If file opening failed, try to create the directory first
         char folder_path[64];
-        sprintf(folder_path, "%s/%s", BSP_SD_MOUNT_POINT, PIC_FOLDER_NAME);
+        sprintf(folder_path, "%s/%s", LCD35_SD_PATH, PIC_FOLDER_NAME);
         
         // Check if directory exists
         DIR *dir = opendir(folder_path);
@@ -664,7 +663,7 @@ esp_err_t app_storage_save_picture(const uint8_t *data, size_t len)
 
 static void app_storage_check_sd_card_task(void *pvParameters)
 {
-    bsp_extra_sdcard_detect_init();
+    // Slot 0 has no card-detect input. Mount to test card availability.
     bool is_sd_card_present = false;
     bool is_sd_card_mounted = false;
     bool usb_msc_initialized = false;
@@ -672,30 +671,30 @@ static void app_storage_check_sd_card_task(void *pvParameters)
     bool directory_checked = false;
 
     while(1) {
-        bool current_is_sd_card_present = bsp_extra_sdcard_is_present();
+        bool current_is_sd_card_present = true;
         if (current_is_sd_card_present != is_sd_card_present) {
             is_sd_card_present = current_is_sd_card_present;
             if (is_sd_card_present) {
-                esp_err_t ret = bsp_sdcard_mount();
+                esp_err_t ret = lcd35_mount();
                 if (ret == ESP_OK) {
-                    DIR *mount_dir = opendir(BSP_SD_MOUNT_POINT);
+                    DIR *mount_dir = opendir(LCD35_SD_PATH);
                     if (mount_dir != NULL) {
                         closedir(mount_dir);
                         is_sd_card_mounted = true;
-                        ESP_LOGI(TAG, "SD card mounted: %s", BSP_SD_MOUNT_POINT);
+                        ESP_LOGI(TAG, "SD card mounted: %s", LCD35_SD_PATH);
                     } else {
                         is_sd_card_mounted = false;
-                        bsp_sdcard_unmount();
-                        ESP_LOGE(TAG, "SD card mount verify failed: %s", BSP_SD_MOUNT_POINT);
+                        lcd35_unmount();
+                        ESP_LOGE(TAG, "SD card mount verify failed: %s", LCD35_SD_PATH);
                     }
                 } else {
                     is_sd_card_mounted = false;
                     ESP_LOGE(TAG, "SD card mount failed: %s", esp_err_to_name(ret));
                 }
 
-                bsp_display_lock(0);
+                esp_lv_adapter_lock(0);
                 ui_extra_set_sd_card_mounted(is_sd_card_mounted);
-                bsp_display_unlock();
+                esp_lv_adapter_unlock();
 
                 if (!is_sd_card_mounted) {
                     vTaskDelay(pdMS_TO_TICKS(500));
@@ -713,7 +712,7 @@ static void app_storage_check_sd_card_task(void *pvParameters)
                 if (!directory_checked) {
                     // Create directory for saving pictures if it doesn't exist
                     char folder_path[64];
-                    sprintf(folder_path, "%s/%s", BSP_SD_MOUNT_POINT, PIC_FOLDER_NAME);
+                    sprintf(folder_path, "%s/%s", LCD35_SD_PATH, PIC_FOLDER_NAME);
                     
                     DIR *dir = opendir(folder_path);
                     if (dir) {
@@ -752,14 +751,14 @@ static void app_storage_check_sd_card_task(void *pvParameters)
             } else {
                 if (is_sd_card_mounted) {
                     ESP_LOGI(TAG, "SD card unmounted");
-                    bsp_sdcard_unmount();
+                    lcd35_unmount();
                     is_sd_card_mounted = false;
                     directory_checked = false;
                 }
 
-                bsp_display_lock(0);
+                esp_lv_adapter_lock(0);
                 ui_extra_set_sd_card_mounted(false);
-                bsp_display_unlock();
+                esp_lv_adapter_unlock();
             }
         }
 
@@ -841,9 +840,9 @@ void tud_mount_cb(void)
     }
 
     ESP_LOGI(TAG, "USB MSC mounted");
-    bsp_display_lock(0);
+    esp_lv_adapter_lock(0);
     ui_extra_set_usb_disk_mounted(true);
-    bsp_display_unlock();
+    esp_lv_adapter_unlock();
 }
 
 // Invoked when device is unmounted
@@ -858,9 +857,9 @@ void tud_umount_cb(void)
 void tud_suspend_cb(bool remote_wakeup_en)
 {
     ESP_LOGI(TAG, "USB MSC suspended");
-    bsp_display_lock(0);
+    esp_lv_adapter_lock(0);
     ui_extra_set_usb_disk_mounted(false);
-    bsp_display_unlock();
+    esp_lv_adapter_unlock();
 }
 
 // Invoked when usb bus is resumed
@@ -987,9 +986,9 @@ bool tud_msc_start_stop_cb(uint8_t lun, uint8_t power_condition, bool start, boo
     }
 
     ESP_LOGI(TAG, "USB MSC suspended");
-    bsp_display_lock(0);
+    esp_lv_adapter_lock(0);
     ui_extra_set_usb_disk_mounted(false);
-    bsp_display_unlock();
+    esp_lv_adapter_unlock();
 
     return true;
 }

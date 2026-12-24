@@ -1,46 +1,30 @@
-# ESP-Brookesia phone-style UI
+# 11_esp_brookesia_phone
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-| Supported target | Board |
-| --- | --- |
-| ESP32-P4 | Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5 |
+## What It Does
 
-This example runs the vendored ESP-Brookesia Phone framework and a local
-SquareLine application on the product's built-in 320 × 480 touch display. The
-application selects the 320 × 480 stylesheet branch at startup and registers UI
-pages for splash, clock, weather, calls, chat, alarms, and music controls.
+Runs ESP-Brookesia Phone with a 320 × 480 stylesheet and a local SquareLine application.
 
-This is a local UI demonstration. The default configuration disables the AI
-framework, animation player, services, and speaker feature, and `main.cpp` does
-not mount the SD card or initialize Wi-Fi, network credentials, or the audio
-codec. The visible pages therefore do not imply that cloud, telephony, media, or
-voice services are implemented.
+## Hardware Required
 
-## Requirements
+ESP32-P4-WIFI6-Touch-LCD-3.5 development board and USB data cable.
 
-- ESP-IDF 5.3 or later. Repository CI currently checks v5.5.5 and v6.0.2.
-- ESP32-P4-WIFI6-Touch-LCD-3.5.
-- A USB cable connected to USB-UART for programming and logs.
+## How to Run
 
-The required ESP-Brookesia components and SquareLine-generated application are
-already included under this project. Do not clone a second `esp-brookesia`
-repository into the example.
+Activate ESP-IDF v6.1.1 and check the [silicon revision](../../../docs/revisions.md). Run these commands in this directory.
 
-## Configure, flash, and monitor
-
-From this example directory:
-
-```text
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
-idf.py menuconfig
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-Changing the display resolution, LVGL profile, or BSP requires coordinated
-updates to the stylesheet selection and the project-local BSP. See the
-[component policy](../../../docs/components.md) before replacing the local BSP.
-Press `Ctrl-]` to leave the serial monitor.
+## Expected Result
 
-The repository [CI policy](../../../docs/ci.md) records the compiled framework
-versions and explains why a green build is not a touch/display runtime test.
+Use the touchscreen to open the clock, weather, alarm and other interface pages.
+
+## Troubleshooting
+
+This local UI demo does not start network, telephony or audio services.

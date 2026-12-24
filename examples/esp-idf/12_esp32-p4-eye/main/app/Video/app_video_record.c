@@ -15,9 +15,8 @@
 #include "driver/ppa.h"
 #include "driver/jpeg_encode.h"
 #include "driver/jpeg_decode.h"
-#include "bsp/esp-bsp.h"
+#include "lcd35_gui.h"
 
-#include "bsp_board_extra.h"
 
 #include "esp_audio_enc_default.h"
 #include "esp_audio_enc_reg.h"
@@ -477,7 +476,7 @@ esp_err_t app_video_record_init(void)
     }
     ESP_LOGI(TAG, "Using shared photo buffer: %lu bytes", photo_buf_size);
 
-    ret = bsp_extra_codec_init();
+    ret = lcd35_record_init();
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to initialize audio codec: 0x%x", ret);
     }
@@ -581,7 +580,7 @@ static int file_pattern_cb(char *file_name, int len, int slice_idx)
 {
     // Ensure directory exists
     char dir_path[64];
-    snprintf(dir_path, sizeof(dir_path), "%s/esp32_p4_mp4_save", BSP_SD_MOUNT_POINT);
+    snprintf(dir_path, sizeof(dir_path), "%s/esp32_p4_mp4_save", LCD35_SD_PATH);
     
     struct stat st;
     if (stat(dir_path, &st) != 0) {
@@ -598,7 +597,7 @@ static int file_pattern_cb(char *file_name, int len, int slice_idx)
     
     // Generate filename with new format
     snprintf(file_name, len, "%s/esp32_p4_mp4_save/mp4_%d.mp4", 
-             BSP_SD_MOUNT_POINT, file_num);
+             LCD35_SD_PATH, file_num);
     
     ESP_LOGI(TAG, "Creating file: %s", file_name);
     return 0;
@@ -759,7 +758,7 @@ static void audio_capture_encode_task(void *pvParameters)
 
         // Capture PCM audio data with improved error handling
         size_t bytes_read = 0;
-        ret = bsp_extra_i2s_read(sample_buffer, pcm_frame_size, &bytes_read, 100);
+        ret = lcd35_record_read(sample_buffer, pcm_frame_size, &bytes_read);
         if (ret != ESP_OK || bytes_read == 0) {
             recorder_ctx.audio_quality.failed_frames++;
             ESP_LOGW(TAG, "I2S read failed: %x, bytes_read: %zu, continuing...", ret, bytes_read);

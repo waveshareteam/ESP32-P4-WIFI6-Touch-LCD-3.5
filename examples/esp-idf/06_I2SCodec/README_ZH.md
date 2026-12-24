@@ -1,21 +1,31 @@
-# ES8311 I2S Codec 示例
+# 06_I2SCodec
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-本示例通过 I2C 和全双工 I2S 驱动板载 ES8311。产品默认 I2C SDA/SCL 为 GPIO 7/8；
-I2S MCLK 13、BCLK 12、LRCLK 10、扬声器数据 9、麦克风数据 11、功放使能 53。
+## 功能
 
-音频格式为 16 kHz、16-bit 双声道，MCLK 倍频为 384。`Example Configuration`
-提供两种模式：
+以 16 kHz、16 位双声道 I2S 和 384 倍采样率的主时钟驱动 ES8311。
 
-- `music`（默认）循环播放内嵌的 `canon.pcm`；
-- `echo` 读取板载麦克风并写到输出，可配置麦克风增益和播放音量。
+## 硬件需求
 
-```text
+ESP32-P4-WIFI6-Touch-LCD-3.5 开发板和 USB 数据线。
+
+## 怎么运行
+
+激活 ESP-IDF v6.1.1，在本目录执行以下命令。请先确认[芯片版本](../../../docs/revisions_ZH.md)。可在 `Example Configuration` 中选择 `music` 或 `echo`。
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
 idf.py menuconfig
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-特别是在 echo 模式下，请从较低音量开始，避免声学反馈。编译通过不能验证实机麦克风
-极性、扬声器输出、噪声或增益。
+## 预期现象
+
+音乐模式循环播放内置的 `canon.pcm`，回声模式把麦克风输入送到扬声器。
+
+## 常见问题
+
+使用回声模式时请先调低音量，避免啸叫。

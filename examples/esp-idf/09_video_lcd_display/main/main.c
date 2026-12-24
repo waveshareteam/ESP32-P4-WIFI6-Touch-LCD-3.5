@@ -10,7 +10,7 @@
 #include "esp_private/esp_cache_private.h"
 #include "driver/ppa.h"
 #include "app_video.h"
-#include "bsp/display.h"
+#include "lcd35_gui.h"
 
 #define ALIGN_UP(num, align) (((num) + ((align) - 1)) & ~((align) - 1))
 #define LCD_BUFFER_COUNT 2
@@ -108,8 +108,8 @@ static void camera_video_frame_operation(
         return;
     }
 
-    const uint32_t display_width = BSP_LCD_H_RES;
-    const uint32_t display_height = BSP_LCD_V_RES;
+    const uint32_t display_width = LCD35_WIDTH;
+    const uint32_t display_height = LCD35_HEIGHT;
 
     if (display_height == 0)
     {
@@ -202,8 +202,8 @@ static void camera_video_frame_operation(
 
 void app_main(void)
 {
-    disp = bsp_display_start();
-    bsp_display_backlight_on();
+    disp = lcd35_gui_start();
+    lcd35_backlight(true);
 
     ESP_ERROR_CHECK(esp_lv_adapter_set_dummy_draw(disp, dummy_draw_enabled));
 
@@ -214,7 +214,7 @@ void app_main(void)
 
     ESP_ERROR_CHECK(esp_cache_get_alignment(MALLOC_CAP_SPIRAM, &data_cache_line_size));
 
-    i2c_bus_ = bsp_i2c_get_handle();
+    i2c_bus_ = lcd35_i2c();
 
     esp_err_t ret = app_video_main(i2c_bus_);
     if (ret != ESP_OK)
@@ -230,7 +230,7 @@ void app_main(void)
         return;
     }
 
-    size_t lcd_buf_size = ALIGN_UP(BSP_LCD_H_RES * BSP_LCD_V_RES * (APP_VIDEO_FMT == APP_VIDEO_FMT_RGB565 ? 2 : 3),
+    size_t lcd_buf_size = ALIGN_UP(LCD35_WIDTH * LCD35_HEIGHT * (APP_VIDEO_FMT == APP_VIDEO_FMT_RGB565 ? 2 : 3),
                                    data_cache_line_size);
     for (int i = 0; i < LCD_BUFFER_COUNT; i++)
     {
@@ -246,7 +246,7 @@ void app_main(void)
     lcd_dma_buffer_lines = DMA_BUFFER_LINES_DEFAULT;
     while (lcd_dma_buffer_lines >= DMA_BUFFER_LINES_MIN)
     {
-        size_t dma_buf_size = ALIGN_UP(BSP_LCD_H_RES * lcd_dma_buffer_lines * bytes_per_pixel, data_cache_line_size);
+        size_t dma_buf_size = ALIGN_UP(LCD35_WIDTH * lcd_dma_buffer_lines * bytes_per_pixel, data_cache_line_size);
         lcd_dma_buffer = heap_caps_aligned_calloc(data_cache_line_size, 1, dma_buf_size, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
         if (lcd_dma_buffer != NULL)
         {

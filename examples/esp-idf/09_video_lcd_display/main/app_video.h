@@ -9,7 +9,7 @@
 #include "esp_err.h"
 #include "linux/videodev2.h"
 #include "esp_video_device.h"
-#include "bsp/esp-bsp.h"
+#include "lcd35_gui.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -25,7 +25,7 @@ typedef enum {
     APP_VIDEO_FMT_YUV420 = V4L2_PIX_FMT_YUV420,
 } video_fmt_t;
 
-/* The managed BSP fixes the display contract to RGB565. */
+/* The ST7796 configuration fixes the display contract to RGB565. */
 #define APP_VIDEO_FMT              (APP_VIDEO_FMT_RGB565)
 
 typedef void (*app_video_frame_operation_cb_t)(uint8_t *camera_buf, uint8_t camera_buf_index, uint32_t camera_buf_hes, uint32_t camera_buf_ves, size_t camera_buf_len, void *user_data);

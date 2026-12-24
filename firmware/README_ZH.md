@@ -26,8 +26,8 @@
    ```
 
 2. 使用 USB 数据线连接开发板，关闭占用设备串口的串口监视器。
-3. 在本 `firmware/` 目录中打开终端，将以下命令中的 `<PORT>` 替换为设备实际串口号，例如 Windows 下的 `COM5` 或 Linux 下的 `/dev/ttyACM0`。
-4. 先整片擦除 Flash，然后只执行与芯片版本对应的一条写入命令：
+3. 在本 `firmware/` 目录中打开终端，将以下命令中的 `<PORT>` 替换为设备实际串口号。
+4. 先整片擦除 Flash，然后只执行与产品版本对应的一条写入命令：
 
    ```sh
    python -m esptool --chip esp32p4 --port <PORT> erase-flash
@@ -50,3 +50,5 @@
 如果工具无法连接，请按照产品说明让开发板进入下载模式，再重试。
 
 命令详情请参考 [esptool 官方文档](https://docs.espressif.com/projects/esptool/en/latest/esp32p4/esptool/basic-commands.html)。
+
+出厂工程及构建步骤见 [examples/factory](../examples/factory/README_ZH.md)。

@@ -2,15 +2,30 @@ name: Product Firmware
 
 on:
   pull_request:
+    paths:
+      - ".github/product.json"
+      - ".github/revision/**"
+      - ".github/workflows/product-firmware.yml"
+      - "examples/esp-idf/common/**"
+      - "examples/esp-idf/config/**"
+      - "examples/esp-idf/12_esp32-p4-eye/**"
+      - "!**/*.md"
   push:
     branches: [main]
+    paths:
+      - ".github/product.json"
+      - ".github/revision/**"
+      - ".github/workflows/product-firmware.yml"
+      - "examples/esp-idf/common/**"
+      - "examples/esp-idf/config/**"
+      - "examples/esp-idf/12_esp32-p4-eye/**"
+      - "!**/*.md"
   workflow_dispatch:
     inputs:
-      example:
-        description: "Use 12_esp32-p4-eye to force the maintained product-firmware build"
-        required: false
-        default: 12_esp32-p4-eye
-        type: string
+      windows_suite:
+        type: boolean
+        description: Include every rev3.x example for the Windows revision-aware flasher
+        default: true
 
 permissions:
   contents: read
@@ -20,40 +35,51 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  classify:
+  profiles:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     outputs:
-      required: ${{ steps.routing.outputs.product_firmware_required }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      board: ${{ steps.plan.outputs.board }}
+      idf: ${{ steps.plan.outputs.idf }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: 0
           persist-credentials: false
-      - id: routing
+      - id: plan
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
-          EVENT_NAME: ${{ github.event_name }}
-          EXAMPLE_SELECTOR: ${{ inputs.example || '12_esp32-p4-eye' }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          WINDOWS_SUITE: ${{ inputs.windows_suite || false }}
         run: |
-          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-            python3 scripts/ci/classify_changes.py --selector "$EXAMPLE_SELECTOR" --github-output "$GITHUB_OUTPUT"
-          else
-            python3 scripts/ci/classify_changes.py --base "$BASE_SHA" --head "$HEAD_SHA" --github-output "$GITHUB_OUTPUT"
-          fi
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          product = json.loads(Path(".github/product.json").read_text())
+          if product["board_manager"]["board"] != "esp32_p4_wifi6_touch_lcd_3_5":
+              raise ValueError("Unexpected P4 board")
+          if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", product["esp_idf"]["versions"][0]):
+              raise ValueError("Expected a release tag")
+          eye = "12_esp32-p4-eye"
+          jobs = [{"project": eye, "profile": profile} for profile in ["rev1_3", "rev3_x"]]
+          if os.environ["WINDOWS_SUITE"] == "true":
+              for root in sorted(Path("examples/esp-idf").glob("*/CMakeLists.txt")):
+                  if root.parent.name != eye and (root.parent / "main").is_dir():
+                      if not re.fullmatch(r"[a-zA-Z0-9_-]+", root.parent.name):
+                          raise ValueError("Invalid example name")
+                      jobs.append({"project": root.parent.name, "profile": "rev3_x"})
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("matrix=" + json.dumps({"include": jobs}), file=out)
+              print("idf=" + product["esp_idf"]["versions"][0], file=out)
+              print("board=" + product["board_manager"]["board"], file=out)
+          PY
 
   build:
-    name: Product firmware / ${{ matrix.profile }}
-    needs: classify
-    if: ${{ needs.classify.outputs.required == 'true' }}
+    name: ${{ matrix.project }} / ${{ matrix.profile }}
+    needs: profiles
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
-      matrix:
-        profile: [rev1_3, rev3_x]
+      matrix: ${{ fromJSON(needs.profiles.outputs.matrix) }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -62,17 +88,19 @@ jobs:
       - name: Build maintained product firmware
         uses: espressif/esp-idf-ci-action@9d38657f3d789ca759b2b37aaf5ceffbc42c4f0d # v1
         with:
-          esp_idf_version: v6.0.2
+          esp_idf_version: ${{ needs.profiles.outputs.idf }}
           target: esp32p4
-          path: examples/esp-idf/12_esp32-p4-eye
+          path: examples/esp-idf/${{ matrix.project }}
           command: >-
+            python -m pip install --upgrade esp-bmgr-assist &&
+            IDF_TARGET=esp32p4 idf.py bmgr -b ${{ needs.profiles.outputs.board }} &&
             idf.py -B build-${{ matrix.profile }} -D SDKCONFIG=sdkconfig.${{ matrix.profile }} -D WAVESHARE_REVISION_PROFILE=${{ matrix.profile }} set-target esp32p4 &&
             idf.py -B build-${{ matrix.profile }} -D SDKCONFIG=sdkconfig.${{ matrix.profile }} -D WAVESHARE_REVISION_PROFILE=${{ matrix.profile }} build
       - name: Package maintained product firmware
         run: >-
-          python3 scripts/ci/package_esp_idf.py
-          --project examples/esp-idf/12_esp32-p4-eye
-          --idf-version v6.0.2
+          python3 .github/revision/package_esp_idf.py
+          --project examples/esp-idf/${{ matrix.project }}
+          --idf-version ${{ needs.profiles.outputs.idf }}
           --target esp32p4
           --git-sha "${{ github.event.pull_request.head.sha || github.sha }}"
           --profile ${{ matrix.profile }}
@@ -80,7 +108,7 @@ jobs:
       - name: Upload product firmware
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: product-firmware-v6.0.2-esp32p4-${{ matrix.profile }}-${{ github.event.pull_request.head.sha || github.sha }}
-          path: ci-artifacts/v6.0.2-12_esp32-p4-eye-${{ matrix.profile }}
+          name: product-firmware-${{ needs.profiles.outputs.idf }}-${{ matrix.project }}-esp32p4-${{ matrix.profile }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ci-artifacts/${{ needs.profiles.outputs.idf }}-${{ matrix.project }}-${{ matrix.profile }}
           if-no-files-found: error
           retention-days: 14

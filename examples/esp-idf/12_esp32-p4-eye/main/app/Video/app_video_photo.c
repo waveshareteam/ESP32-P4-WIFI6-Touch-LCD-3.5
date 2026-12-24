@@ -10,8 +10,7 @@
 #include "esp_private/esp_cache_private.h"
 #include "driver/ppa.h"
 #include "driver/jpeg_encode.h"
-#include "bsp/esp-bsp.h"
-#include "bsp_board_extra.h"
+#include "lcd35_gui.h"
 #include "ui_extra.h"
 #include "app_video.h"
 #include "app_storage.h"
@@ -157,7 +156,6 @@ esp_err_t take_and_save_photo(uint8_t *camera_buf, uint32_t width, uint32_t heig
     esp_err_t ret = ESP_OK;
     uint8_t *pic_buf = NULL;
 
-    bsp_extra_flashlight_set(app_video_stream_get_flash_light_state());
 
     uint32_t photo_width = photo_resolution_width[current_resolution];
     uint32_t photo_height = photo_resolution_height[current_resolution];
@@ -255,9 +253,9 @@ esp_err_t take_and_save_photo(uint8_t *camera_buf, uint32_t width, uint32_t heig
     } else {
         ESP_LOGI(TAG, "Picture saved successfully");
 
-        bsp_display_lock(0);
+        esp_lv_adapter_lock(0);
         ui_extra_popup_take_photos_count();
-        bsp_display_unlock();
+        esp_lv_adapter_unlock();
     }
 
     if (ret == ESP_OK) {
@@ -267,7 +265,6 @@ esp_err_t take_and_save_photo(uint8_t *camera_buf, uint32_t width, uint32_t heig
 cleanup:
     // Note: photo_buf is pre-allocated and managed by init/deinit functions, don't free it here
 
-    bsp_extra_flashlight_set(false);
 
     // Handle interval photo
     if (app_video_stream_get_interval_photo_state() && ret == ESP_OK) {
@@ -314,8 +311,6 @@ static void enter_deep_sleep(uint16_t sleep_minutes)
     // Configure RTC wake-up timer
     esp_sleep_enable_timer_wakeup(sleep_time_us);
     
-    // Initialize sleep IO
-    bsp_extra_enter_sleep_init();
 
     // Enter deep sleep
     esp_deep_sleep_start();
@@ -339,7 +334,7 @@ static void interval_sleep_task(void *pvParameters)
 
     vTaskDelay(pdMS_TO_TICKS(100));
 
-    esp_err_t display_ret = bsp_display_backlight_off();
+    esp_err_t display_ret = lcd35_backlight(false);
     if (display_ret != ESP_OK) {
         ESP_LOGW(TAG, "Failed to disable display backlight before sleep: %s", esp_err_to_name(display_ret));
     }

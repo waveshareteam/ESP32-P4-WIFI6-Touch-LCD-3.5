@@ -1,26 +1,31 @@
-# ESP32-C6 hosted Wi-Fi station
+# 04_wifistation
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-The ESP32-P4 has no integrated radio. This example connects as a Wi-Fi station
-through the onboard ESP32-C6 coprocessor using `esp_wifi_remote` and
-`esp_hosted`. The host components and the firmware running on the ESP32-C6 must
-use a compatible protocol generation.
+## What It Does
 
-Configure the SSID, password, retry count, authentication threshold, and WPA3
-SAE options under `Example Configuration`:
+Connects to an access point through the onboard ESP32-C6 using ESP-Hosted.
 
-```text
+## Hardware Required
+
+ESP32-P4-WIFI6-Touch-LCD-3.5 development board and USB data cable. Use a 2.4 GHz access point.
+
+## How to Run
+
+Activate ESP-IDF v6.1.1 and check the [silicon revision](../../../docs/revisions.md). Run these commands in this directory. Set the SSID and password under `Example Configuration`.
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
 idf.py menuconfig
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-The application initializes NVS and the default network interface, starts the
-station, retries connection, and reports either an assigned IP address or final
-failure without echoing the configured SSID or password. Repository defaults
-and CI configuration contain placeholders only; still keep production
-credentials out of committed configuration and shared logs.
+## Expected Result
 
-A successful compile does not prove ESP32-C6 firmware compatibility or radio
-operation. Record both host and coprocessor versions when testing on hardware.
+The monitor reports an IP address or a connection failure after retries.
+
+## Troubleshooting
+
+Check the network credentials and that the C6 firmware supports the selected ESP-Hosted protocol.

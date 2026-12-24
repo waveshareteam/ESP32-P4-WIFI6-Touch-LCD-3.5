@@ -1,0 +1,5 @@
+dependencies:
+  idf: ">=6.1.1"
+  waveshare/waveshare_boards:
+    version: "==0.3.9"
+    public: true

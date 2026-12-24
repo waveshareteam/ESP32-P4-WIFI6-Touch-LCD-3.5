@@ -1,22 +1,31 @@
-# ESP32-C6 hosted Wi-Fi Station
+# 04_wifistation
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-ESP32-P4 本身不集成无线电。本示例通过板载 ESP32-C6 协处理器以及
-`esp_wifi_remote`、`esp_hosted` 组件连接 Wi-Fi Station。主机端组件与 ESP32-C6
-中运行的固件必须使用兼容的协议代际。
+## 功能
 
-在 `Example Configuration` 中配置 SSID、密码、重试次数、认证阈值和 WPA3 SAE：
+通过 ESP-Hosted 和板载 ESP32-C6 连接无线接入点。
 
-```text
+## 硬件需求
+
+ESP32-P4-WIFI6-Touch-LCD-3.5 开发板和 USB 数据线。准备 2.4 GHz 接入点。
+
+## 怎么运行
+
+激活 ESP-IDF v6.1.1，在本目录执行以下命令。请先确认[芯片版本](../../../docs/revisions_ZH.md)。在 `Example Configuration` 中填写网络名称和密码。
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
 idf.py menuconfig
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-应用会初始化 NVS 和默认网络接口、启动 Station、重试连接，并报告获得的 IP 或最终
-失败，但不会回显配置的 SSID 或密码。仓库默认值与 CI 配置只包含占位符；仍不要将生产
-凭据提交到仓库或发布到共享日志。
+## 预期现象
 
-编译通过不能证明 ESP32-C6 固件兼容或无线功能正常。实机测试时请同时记录主机端和
-协处理器版本。
+串口显示获取的 IP 地址，或在重试结束后报告连接失败。
+
+## 常见问题
+
+检查网络凭据以及 C6 固件与主机 ESP-Hosted 协议的兼容性。

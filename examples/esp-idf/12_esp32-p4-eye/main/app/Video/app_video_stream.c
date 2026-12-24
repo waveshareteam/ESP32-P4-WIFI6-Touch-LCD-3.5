@@ -19,7 +19,7 @@
 #include "esp_private/esp_cache_private.h"
 #include "driver/ppa.h"
 #include "driver/jpeg_encode.h"
-#include "bsp/esp-bsp.h"
+#include "lcd35_gui.h"
 #include "ui_extra.h"
 #include "app_video.h"
 #include "app_storage.h"
@@ -60,7 +60,7 @@ typedef struct {
  */
 typedef struct {
     void *canvas_buf[EXAMPLE_CAM_BUF_NUM];
-    void *canvas_buf_swapped[EXAMPLE_CAM_BUF_NUM];
+    void *display_copy[EXAMPLE_CAM_BUF_NUM];
     uint8_t *photo_buf;
     uint8_t *jpg_buf;
     uint32_t jpg_size;
@@ -433,7 +433,7 @@ esp_err_t app_video_stream_init(i2c_master_bus_handle_t i2c_handle)
     // Allocate canvas buffers
     for (int i = 0; i < EXAMPLE_CAM_BUF_NUM; i++) {
         camera_buffer.canvas_buf[i] = heap_caps_aligned_calloc(data_cache_line_size, 1, 
-                                                             BSP_LCD_H_RES * BSP_LCD_V_RES * 2, 
+                                                             LCD35_WIDTH * LCD35_HEIGHT * 2,
                                                              MALLOC_CAP_SPIRAM);
         if (camera_buffer.canvas_buf[i] == NULL) {
             ESP_LOGE(TAG, "Failed to allocate canvas buffer %d", i);
@@ -441,11 +441,11 @@ esp_err_t app_video_stream_init(i2c_master_bus_handle_t i2c_handle)
             goto cleanup;
         }
         
-        camera_buffer.canvas_buf_swapped[i] = heap_caps_aligned_calloc(data_cache_line_size, 1,
-                                                                      BSP_LCD_H_RES * BSP_LCD_V_RES * 2,
+        camera_buffer.display_copy[i] = heap_caps_aligned_calloc(data_cache_line_size, 1,
+                                                                      LCD35_WIDTH * LCD35_HEIGHT * 2,
                                                                       MALLOC_CAP_SPIRAM);
-        if (camera_buffer.canvas_buf_swapped[i] == NULL) {
-            ESP_LOGE(TAG, "Failed to allocate swapped canvas buffer %d", i);
+        if (camera_buffer.display_copy[i] == NULL) {
+            ESP_LOGE(TAG, "Failed to allocate display copy %d", i);
             ret = ESP_FAIL;
             goto cleanup;
         }
@@ -578,9 +578,9 @@ cleanup:
                 camera_buffer.canvas_buf[i] = NULL;
             }
 
-            if (camera_buffer.canvas_buf_swapped[i] != NULL) {
-                heap_caps_free(camera_buffer.canvas_buf_swapped[i]);
-                camera_buffer.canvas_buf_swapped[i] = NULL;
+            if (camera_buffer.display_copy[i] != NULL) {
+                heap_caps_free(camera_buffer.display_copy[i]);
+                camera_buffer.display_copy[i] = NULL;
             }
         }
         
@@ -627,7 +627,7 @@ static void camera_video_frame_operation(uint8_t *camera_buf, uint8_t camera_buf
     int scale_level = app_extra_get_magnification_factor();
     ui_page_t current_page = ui_extra_get_current_page();
 
-    if (camera_buffer.canvas_buf[camera_buf_index] == NULL || camera_buffer.canvas_buf_swapped[camera_buf_index] == NULL) {
+    if (camera_buffer.canvas_buf[camera_buf_index] == NULL || camera_buffer.display_copy[camera_buf_index] == NULL) {
         return;
     }
 
@@ -645,7 +645,7 @@ static void camera_video_frame_operation(uint8_t *camera_buf, uint8_t camera_buf
     ppa_srm_rotation_angle_t rotation_angle = current_ppa_rotation;
 
     bool need_ai_process = camera_state.flags.is_initialized && (current_page == UI_PAGE_AI_DETECT);
-    uint8_t *display_buf = camera_buffer.canvas_buf_swapped[camera_buf_index];
+    uint8_t *display_buf = camera_buffer.display_copy[camera_buf_index];
     uint8_t *process_out_buf = camera_buffer.canvas_buf[camera_buf_index];
     uint8_t process_byte_swap = 0;
 
@@ -654,7 +654,7 @@ static void camera_video_frame_operation(uint8_t *camera_buf, uint8_t camera_buf
         camera_buf, camera_buf_hes, camera_buf_ves,
         scale_level, rotation_angle,
         process_out_buf,
-        ALIGN_UP(BSP_LCD_H_RES * BSP_LCD_V_RES * 2, data_cache_line_size),
+        ALIGN_UP(LCD35_WIDTH * LCD35_HEIGHT * 2, data_cache_line_size),
         process_byte_swap
     );
     if (ret != ESP_OK) {
@@ -670,8 +670,8 @@ static void camera_video_frame_operation(uint8_t *camera_buf, uint8_t camera_buf
 
         ret = app_ai_detection_process_frame(
             process_out_buf,
-            BSP_LCD_H_RES,
-            BSP_LCD_V_RES,
+            LCD35_WIDTH,
+            LCD35_HEIGHT,
             ui_extra_get_ai_detect_mode()
         );
         if (ret != ESP_OK) {
@@ -680,26 +680,18 @@ static void camera_video_frame_operation(uint8_t *camera_buf, uint8_t camera_buf
         break;
     }
 
-    ret = app_rgb565_byte_swap(
-        process_out_buf,
-        BSP_LCD_H_RES,
-        BSP_LCD_V_RES,
-        display_buf,
-        ALIGN_UP(BSP_LCD_H_RES * BSP_LCD_V_RES * 2, data_cache_line_size)
-    );
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "RGB565 byte swap failed: 0x%x", ret);
-        return;
-    }
+    // The LVGL SPI adapter swaps native RGB565 on flush. Keep a separate
+    // display copy while the next frame is processed.
+    memcpy(display_buf, process_out_buf, LCD35_WIDTH * LCD35_HEIGHT * 2);
 
     // Update display (no rotation needed as it's handled in image processing)
     while (true) {
-        if (!bsp_display_lock(0)) {
+        if (esp_lv_adapter_lock(0) != ESP_OK) {
             break;
         }
-        lv_canvas_set_buffer(ui_PanelCanvas, display_buf, BSP_LCD_H_RES, BSP_LCD_V_RES, LV_IMG_CF_TRUE_COLOR);
+        lv_canvas_set_buffer(ui_PanelCanvas, display_buf, LCD35_WIDTH, LCD35_HEIGHT, LV_COLOR_FORMAT_RGB565);
         lv_obj_invalidate(ui_PanelCanvas);
-        bsp_display_unlock();
+        esp_lv_adapter_unlock();
         break;
     }
 

@@ -1,22 +1,30 @@
-# LCD color-bar bring-up
+# 07_Displaycolorbar
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-This example initializes the project-local product BSP, turns on the backlight,
-and fills the 320 × 480 LCD with eight horizontal color bands: red, green, blue,
-yellow, magenta, cyan, white, and black.
+## What It Does
 
-It is the smallest display-path test in the repository and is useful for
-checking LCD reset, SPI control, backlight, pixel format, and color order before
-adding LVGL. The relevant product pins are LCD MOSI 20, clock 21, CS 23, D/C 26,
-reset 27, and backlight 28.
+Initializes the SPI panel and draws eight vertical RGB565 bars.
 
-```text
+## Hardware Required
+
+ESP32-P4-WIFI6-Touch-LCD-3.5 development board and USB data cable.
+
+## How to Run
+
+Activate ESP-IDF v6.1.1 and check the [silicon revision](../../../docs/revisions.md). Run these commands in this directory.
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-Compare the visible order and color channels with the list above. A green CI
-build cannot detect a disconnected panel, incorrect backlight, or red/blue swap.
-Read the [component policy](../../../docs/components.md) before replacing the
-local BSP with the Registry component.
+## Expected Result
+
+The backlight turns on and a static pattern fills the display.
+
+## Troubleshooting
+
+The drawing routine runs once. Reset to repeat it.

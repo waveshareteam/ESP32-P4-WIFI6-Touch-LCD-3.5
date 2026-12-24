@@ -1,25 +1,30 @@
-# MicroSD read/write test
+# 05_sdmmc
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-This example mounts the product MicroSD slot at `/sdcard` through 4-bit SDMMC,
-prints card information, and performs create/read/rename/delete checks. The
-ESP32-P4 defaults match the product schematic: D0–D3 GPIO 39–42, CMD GPIO 44,
-and CLK GPIO 43, with the internal SDMMC LDO on channel 4.
+## What It Does
 
-> [!WARNING]
-> The default configuration enables format-on-mount-failure. The example also
-> writes, renames, and deletes test files. Back up the card and do not use media
-> containing valuable data.
+Mounts a microSD card, writes `hello.txt`, renames it to `foo.txt` and creates `nihao.txt`.
 
-The default bus limit is 26 MHz. A separate `FORMAT_SD_CARD` option can format
-the card as an explicit test and is even more destructive.
+## Hardware Required
 
-```text
+ESP32-P4-WIFI6-Touch-LCD-3.5 development board and USB data cable. Use a backed-up microSD card.
+
+## How to Run
+
+Activate ESP-IDF v6.1.1 and check the [silicon revision](../../../docs/revisions.md). Run these commands in this directory.
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
 idf.py set-target esp32p4
-idf.py menuconfig
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-Insert the card before running the test. A successful Actions build does not
-validate card signal integrity, filesystem compatibility, or sustained I/O.
+## Expected Result
+
+The monitor prints the card information and file contents, then reports that the card was unmounted.
+
+## Troubleshooting
+
+**Back up the card first.** The default configuration formats it if mounting fails and overwrites the test files.

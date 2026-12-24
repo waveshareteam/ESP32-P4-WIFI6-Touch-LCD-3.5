@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "default_profile": "rev3_x",
+  "profiles": {
+    "rev1_3": {
+      "CONFIG_ESP32P4_SELECTS_REV_LESS_V3": "y",
+      "CONFIG_ESP32P4_REV_MIN_100": "y",
+      "CONFIG_ESP32P4_REV_MIN_300": "n"
+    },
+    "rev3_x": {
+      "CONFIG_ESP32P4_SELECTS_REV_LESS_V3": "n",
+      "CONFIG_ESP32P4_REV_MIN_100": "n",
+      "CONFIG_ESP32P4_REV_MIN_300": "y"
+    }
+  },
+  "arduino": {
+    "expected_sketch_count": 10,
+    "default_chip_variant": "postv3"
+  }
+}

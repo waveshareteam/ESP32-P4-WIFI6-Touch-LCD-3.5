@@ -14,11 +14,25 @@ the target device before selecting a non-default profile.
 | rev1.x, including rev1.3 (`[1.0, 2.0)`) | `rev1_3` | `prev3` | No |
 | rev3.x (`[3.0, 4.0)`) | `rev3_x` | `postv3` | Yes |
 
-New ESP-IDF example configurations default to `rev3_x`. The corresponding
-Arduino default is `ChipVariant=postv3`. Use `rev1_3` or `prev3` only for a
-confirmed rev1.x chip; their binaries must not be flashed to a rev3.x chip, or
-vice versa. See the [CI guide](ci.md#esp32-p4-revision-profiles) for the
-ESP-IDF profile commands and artifact safeguards.
+## Build for a specific chip
+
+In an ESP-IDF v6.1.1 example, select the board and run the command for the detected silicon. Keep the build and configuration files separate. Images for different revisions are incompatible.
+
+```bash
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_3_5
+idf.py -B build-rev3_x -D SDKCONFIG=sdkconfig.rev3_x -D WAVESHARE_REVISION_PROFILE=rev3_x set-target esp32p4 build
+```
+
+For rev1.x only, replace the last command with the following.
+
+```bash
+idf.py -B build-rev1_3 -D SDKCONFIG=sdkconfig.rev1_3 -D WAVESHARE_REVISION_PROFILE=rev1_3 set-target esp32p4 build
+```
+
+The [factory application](../examples/factory/) has separate settings with a default minimum chip revision of 3.1. Select tested recovery images by product version in the [firmware table](../firmware/).
+
+The Windows [Flash-CI-Firmware.cmd](../.github/revision/Flash-CI-Firmware.cmd) utility requires the specialized Product Firmware packages. For the full rev3.x sequence, run that workflow manually with `windows_suite` enabled at the current commit. It requires a clean branch, a ready pull request and a successful workflow for the same commit. It verifies the silicon, commit, checksums and flash ranges.
 
 ## MIPI DSI clock selection
 
